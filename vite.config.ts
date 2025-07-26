@@ -1,7 +1,15 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    host: '0.0.0.0',        // ← nécessaire pour exposer le serveur à Docker
+    port: 5173,             // ← ou un autre, mais il doit être exposé
+    strictPort: true,
+    watch: {
+      usePolling: true,     // ← important sur Docker Desktop (Mac/Win)
+      interval: 100         // ← plus réactif
+    },
+  },
 })
