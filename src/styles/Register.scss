@@ -67,8 +67,9 @@ body {
   width: 100%;
   padding: 16px 20px;
   font-size: 16px;
-  border: 2px solid $primary-color;
-  background-color: #f3f4f6;
+  border: 2px solid #e0e4ff;
+  border-radius: 50px;
+  background-color: #f3f4ff;
   color: $text-color;
   transition: all 0.2s ease;
   outline: none;
@@ -84,7 +85,7 @@ body {
   }
 
   &:hover {
-    background-color: #e5e7eb;
+    background-color: #e8eaff;
   }
 
   &:focus:hover {
@@ -92,53 +93,60 @@ body {
   }
 }
 
-.register-btn {
-  width: 100%;
-  padding: 18px 32px;
-  font-size: 16px;
-  font-weight: 600;
-  color: $white;
-  background: $primary-color;
-  border: none;
-  cursor: pointer;
+.btn {
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
   transition: all 0.2s ease;
-  margin-top: 8px;
-  letter-spacing: 0.3px;
+  background: none;
+  border: none;
+  padding: 0;
 
-  &:hover {
-    background: $primary-hover;
-  }
+  &.btn-register {
+    // Style pour le bouton S'inscrire
+    &[type="submit"] {
+      width: 100%;
+      padding: 18px 32px;
+      font-size: 16px;
+      font-weight: 600;
+      color: $white;
+      background: $primary-color;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 8px;
+      letter-spacing: 0.3px;
 
-  &:active {
-    transform: translateY(0);
-  }
+      &:hover {
+        background: $primary-hover;
+      }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
+      &:active {
+        transform: translateY(0);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+    }
+
+    // Style pour le lien "J'ai déjà un compte"
+    &:not([type="submit"]) {
+      color: $text-secondary;
+      background: transparent;
+
+      &:hover {
+        color: $primary-color;
+      }
+    }
   }
 }
 
 .register-login {
   margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
-
-  .btn {
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-  }
-
-  .btn-register {
-    color: $text-secondary;
-    
-    &:hover {
-      color: $primary-color;
-    }
-  }
 }
 
 // Error message styling (inline with your current approach)
@@ -157,7 +165,7 @@ body {
   .register-btn {
     position: relative;
     color: transparent;
-    
+
     &::after {
       content: '';
       position: absolute;
@@ -184,29 +192,21 @@ body {
   .register-container {
     padding: 16px;
   }
-  
+
   .register-card {
     padding: 32px 24px;
   }
-  
+
   .register-title {
     font-size: 28px;
   }
-  
+
   .register-input {
     padding: 14px 18px;
     font-size: 16px; // Prevent zoom on iOS
   }
-  
-  .register-btn {
-    padding: 16px 28px;
-  }
-}
 
-// Accessibility
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
+  .btn.btn-register[type="submit"] {
+    padding: 16px 28px;
   }
 }

@@ -32,8 +32,7 @@
   flex-wrap: wrap;
 }
 
-.btn {
-  padding: 16px 32px;
+.home-container .btn.btn-login {
   border-radius: 25px;
   text-decoration: none;
   font-weight: 500;
@@ -43,27 +42,34 @@
   transition: all 0.3s ease;
   min-width: 120px;
   text-align: center;
-  
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: white;
+  padding: 15px 30px;
+
   &:hover {
+    background: linear-gradient(135deg, #5855eb, #7c3aed);
     transform: translateY(-2px);
   }
-  
-  &.btn-login {
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    color: white;
-    
-    &:hover {
-      background: linear-gradient(135deg, #5855eb, #7c3aed);
-    }
-  }
-  
-  &.btn-register {
-    background-color: #e5e7eb;
-    color: #374151;
-    
-    &:hover {
-      background-color: #d1d5db;
-    }
+}
+
+.home-container .btn.btn-register {
+  border-radius: 25px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+  text-align: center;
+  background-color: #dad9eb;
+  color: #5b58e6;
+  padding: 15px 20px;
+
+  &:hover {
+    background-color: #d1d5db;
+    color: #6366f1;
+    transform: translateY(-2px);
   }
 }
 
