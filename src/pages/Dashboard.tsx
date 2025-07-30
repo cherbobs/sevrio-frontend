@@ -1,6 +1,9 @@
-
-export default function Dashboard() {
+const Dashboard = () => {
   return (
-    <div>Dashboard</div>
-  )
-}
+    <div>
+      <h1>Bienvenue sur le tableau de bord</h1>
+    </div>
+  );
+};
+
+export default Dashboard;

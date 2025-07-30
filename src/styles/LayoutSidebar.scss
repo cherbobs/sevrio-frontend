@@ -1,0 +1,11 @@
+.Sidebar {
+  display: flex;
+  height: 100vh;
+
+  .main-content {
+    flex-grow: 1;
+    padding: 30px;
+    overflow-y: auto;
+    background-color: #f9f9fb;
+  }
+}
