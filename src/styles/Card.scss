@@ -1,0 +1,15 @@
+.card {
+  background-color: white;              // bg-white
+  border-radius: 1rem;                  // rounded-2xl (16px)
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); // shadow-md
+  padding: 1.5rem;                     // p-6
+  min-height: 250px;                 // min-h-[140px]
+  width: 100%;                        // w-full
+
+  &__title {
+    font-weight: 600;                  // font-semibold
+    font-size: 0.875rem;               // text-sm (14px)
+    color: black;                     // text-black
+    margin-bottom: 0.5rem;            // mb-2
+  }
+}

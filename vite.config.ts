@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
+  css: {
+    postcss: './postcss.config.js',
+  },
   server: {
     host: '0.0.0.0',        // ← nécessaire pour exposer le serveur à Docker
     port: 5173,             // ← ou un autre, mais il doit être exposé
