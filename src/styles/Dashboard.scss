@@ -12,19 +12,57 @@
     margin-bottom: 1.5rem;
   }
 
-  .cards-grid {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 1.5rem;
+  .all {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2rem;
 
-    @media (min-width: 640px) {
+    // Left grid: 2x2 card layout
+    .cards-grid {
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      flex: 2;
     }
-    @media (min-width: 1024px) {
-      grid-template-columns: repeat(3, 1fr);
+
+    // Right column: stacked Stats + Notif
+    .notif-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      flex: 1;
     }
-    @media (min-width: 1280px) {
-      grid-template-columns: repeat(4, 1fr);
+
+    @media (max-width: 1024px) {
+      flex-direction: column;
+
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .notif-stat {
+        flex-direction: row;
+        flex-wrap: wrap;
+
+        & > * {
+          flex: 1 1 45%;
+        }
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .notif-stat {
+        flex-direction: column;
+
+        & > * {
+          width: 100%;
+        }
+      }
     }
   }
 }
