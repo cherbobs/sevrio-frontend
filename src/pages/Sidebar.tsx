@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../styles/Sidebar.scss";
 
 import logoIcon from "../assets/serenity.svg";
@@ -14,6 +14,19 @@ import userAvatar from "../assets/icon_avatar.svg";
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
+  const location = useLocation();
+
+  // Fonction pour vérifier si un lien est actif
+  interface IsActiveFn {
+    (path: string): boolean;
+  }
+
+  const isActive: IsActiveFn = (path) => {
+    if (path === "/dashboard") {
+      return location.pathname === "/dashboard";
+    }
+    return location.pathname === path;
+  };
 
   return (
     <div className={`sidebar ${collapsed ? "collapsed" : ""}`}>
@@ -24,33 +37,37 @@ const Sidebar = () => {
             <span>Serenity</span>
           </div>
 
-         <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} >
-           {collapsed ? ">" : "<"}
-         </button>
+          <button 
+            className="collapse-btn" 
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label={collapsed ? "Développer la sidebar" : "Réduire la sidebar"}
+          >
+            {collapsed ? ">" : "<"}
+          </button>
         </div>
 
         <ul className="main-menu">
-          <li>
-            <img src={dashboardIcon} alt="Dashboard" />
+          <li className={isActive("/dashboard") ? "active" : ""}>
             <Link to="/dashboard">
+              <img src={dashboardIcon} alt="Dashboard" />
               <span>Tableau de bord</span>
             </Link>
           </li>
-          <li>
-            <img src={graphIcon} alt="Graphe" />
-            <Link to="/graphe">
+          <li className={isActive("/dashboard/graphe") ? "active" : ""}>
+            <Link to="/dashboard/graphe">
+              <img src={graphIcon} alt="Graphe" />
               <span>Graphe</span>
             </Link>
           </li>
-          <li>
-            <img src={planIcon} alt="Plans" />
-            <Link to="/plans">
+          <li className={isActive("/dashboard/plans") ? "active" : ""}>
+            <Link to="/dashboard/plans">
+              <img src={planIcon} alt="Plans" />
               <span>Plans</span>
             </Link>
           </li>
-          <li>
-            <img src={loisIcon} alt="Lois RSE" />
-            <Link to="/lois_rse">
+          <li className={isActive("/dashboard/lois_rse") ? "active" : ""}>
+            <Link to="/dashboard/lois_rse">
+              <img src={loisIcon} alt="Lois RSE" />
               <span>Lois RSE</span>
             </Link>
           </li>
@@ -59,21 +76,21 @@ const Sidebar = () => {
         <div className="menu-separator"></div>
 
         <ul className="bottom-menu">
-          <li>
-            <img src={notifIcon} alt="Notifications" />
-            <Link to="/notifications">
+          <li className={isActive("/dashboard/notifications") ? "active" : ""}>
+            <Link to="/dashboard/notifications">
+              <img src={notifIcon} alt="Notifications" />
               <span>Notifications</span>
             </Link>
           </li>
-          <li>
-            <img src={paramIcon} alt="Paramètres" />
-            <Link to="/parametres">
+          <li className={isActive("/dashboard/parametres") ? "active" : ""}>
+            <Link to="/dashboard/parametres">
+              <img src={paramIcon} alt="Paramètres" />
               <span>Paramètres</span>
             </Link>
           </li>
-          <li>
-            <img src={aideIcon} alt="Aide" />
-            <Link to="/aide">
+          <li className={isActive("/dashboard/aide") ? "active" : ""}>
+            <Link to="/dashboard/aide">
+              <img src={aideIcon} alt="Aide" />
               <span>Aide</span>
             </Link>
           </li>
@@ -83,8 +100,8 @@ const Sidebar = () => {
       <div className="user-section">
         <img src={userAvatar} alt="Utilisateur" />
         <div>
-          <p className="hello"> Coucou,</p>
-          <p className="username"> Johnathan</p>
+          <p className="hello">Coucou,</p>
+          <p className="username">Johnathan</p>
         </div>
       </div>
     </div>

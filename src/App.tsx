@@ -15,13 +15,14 @@ import Aide from './pages/Aide';
 function App() {
   return (
     <Routes>
+      {/* Pages publiques SANS sidebar */}
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 
-      {/* Toutes les pages avec la sidebar passent par LayoutSidebar */}
-      <Route path="/" element={<LayoutSidebar />}>
-        <Route path="dashboard" element={<Dashboard />} />
+      {/* Pages privées AVEC sidebar (après connexion) */}
+      <Route path="/dashboard" element={<LayoutSidebar />}>
+        <Route index element={<Dashboard />} /> {/* Route par défaut sur /dashboard */}
         <Route path="graphe" element={<Graphe />} />
         <Route path="plans" element={<Plans />} />
         <Route path="lois_rse" element={<Lois_RSE />} />
