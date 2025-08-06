@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../styles/Sidebar.scss";
 
 import logoIcon from "../assets/serenity.svg";
@@ -15,6 +15,7 @@ import userAvatar from "../assets/icon_avatar.svg";
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Fonction pour vérifier si un lien est actif
   interface IsActiveFn {
@@ -26,6 +27,12 @@ const Sidebar = () => {
       return location.pathname === "/dashboard";
     }
     return location.pathname === path;
+  };
+
+  // Fonction de déconnexion
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    navigate('/');
   };
 
   return (
@@ -103,6 +110,9 @@ const Sidebar = () => {
           <p className="hello">Coucou,</p>
           <p className="username">Johnathan</p>
         </div>
+        <button className="logout-btn" onClick={handleLogout}>
+          Déconnexion
+        </button>
       </div>
     </div>
   );

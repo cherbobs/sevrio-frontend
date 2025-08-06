@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import Register from './pages/Register';
 import Login from './pages/Login';
+import ProtectedRoute from './components/PrivateRoute';
 
 import LayoutSidebar from './pages/LayoutSidebar';
 import Dashboard from './pages/Dashboard';
@@ -21,7 +22,11 @@ function App() {
       <Route path="/login" element={<Login />} />
 
       {/* Pages privées AVEC sidebar (après connexion) */}
-      <Route path="/dashboard" element={<LayoutSidebar />}>
+      <Route path="/dashboard" element={
+        <ProtectedRoute>
+          <LayoutSidebar />
+        </ProtectedRoute>
+      }>
         <Route index element={<Dashboard />} /> {/* Route par défaut sur /dashboard */}
         <Route path="graphe" element={<Graphe />} />
         <Route path="plans" element={<Plans />} />
