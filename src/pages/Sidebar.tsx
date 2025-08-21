@@ -24,33 +24,36 @@ const Sidebar = () => {
             <span>Serenity</span>
           </div>
 
-         <button className="collapse-btn" onClick={() => setCollapsed(!collapsed)} >
-           {collapsed ? ">" : "<"}
-         </button>
+          <button
+            className="collapse-btn"
+            onClick={() => setCollapsed(!collapsed)}
+          >
+            {collapsed ? ">" : "<"}
+          </button>
         </div>
 
         <ul className="main-menu">
           <li>
-            <img src={dashboardIcon} alt="Dashboard" />
             <Link to="/dashboard">
+              <img src={dashboardIcon} alt="Dashboard" />
               <span>Tableau de bord</span>
             </Link>
           </li>
           <li>
-            <img src={graphIcon} alt="Graphe" />
             <Link to="/graphe">
+              <img src={graphIcon} alt="Graphe" />
               <span>Graphe</span>
             </Link>
           </li>
           <li>
-            <img src={planIcon} alt="Plans" />
             <Link to="/plans">
+              <img src={planIcon} alt="Plans" />
               <span>Plans</span>
             </Link>
           </li>
           <li>
-            <img src={loisIcon} alt="Lois RSE" />
             <Link to="/lois_rse">
+              <img src={loisIcon} alt="Lois RSE" />
               <span>Lois RSE</span>
             </Link>
           </li>
@@ -60,20 +63,20 @@ const Sidebar = () => {
 
         <ul className="bottom-menu">
           <li>
-            <img src={notifIcon} alt="Notifications" />
             <Link to="/notifications">
+              <img src={notifIcon} alt="Notifications" />
               <span>Notifications</span>
             </Link>
           </li>
           <li>
-            <img src={paramIcon} alt="Paramètres" />
             <Link to="/parametres">
+              <img src={paramIcon} alt="Paramètres" />
               <span>Paramètres</span>
             </Link>
           </li>
           <li>
-            <img src={aideIcon} alt="Aide" />
             <Link to="/aide">
+              <img src={aideIcon} alt="Aide" />
               <span>Aide</span>
             </Link>
           </li>
@@ -83,8 +86,8 @@ const Sidebar = () => {
       <div className="user-section">
         <img src={userAvatar} alt="Utilisateur" />
         <div>
-          <p className="hello"> Coucou,</p>
-          <p className="username"> Johnathan</p>
+          <p className="hello">Coucou,</p>
+          <p className="username">Johnathan</p>
         </div>
       </div>
     </div>
