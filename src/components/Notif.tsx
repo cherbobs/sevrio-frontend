@@ -1,19 +1,24 @@
 import React from "react";
 import "../styles/Notif.scss";
-import { FiAlertTriangle } from "react-icons/fi"; // warning icon
+import { FiAlertTriangle } from "react-icons/fi";
+import { useRealtimeNotifications } from "../realtime/useRealtimeNotifications";
+import type { NotificationDTO } from "../realtime/socket";
 
-interface Notification {
-  message: string;
-  time: string;
+function formatAgo(iso?: string) {
+  const d = iso ? new Date(iso) : new Date();
+  const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+  if (diffSec < 60) return "à l’instant";
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin} min`;
+  const diffH = Math.floor(diffMin / 60);
+  if (diffH < 24) return `${diffH} h`;
+  const diffD = Math.floor(diffH / 24);
+  return `${diffD} j`;
 }
 
-const notifications: Notification[] = [
-  { message: "Capteur 2 étage 6 OFF", time: "14 min" },
-  { message: "Capteur 8 étage 2 OFF", time: "1h" },
-  { message: "Capteur 4 étage 1 OFF", time: "10 juin" },
-];
-
 const Notif: React.FC = () => {
+  const { items } = useRealtimeNotifications();
+
   return (
     <div className="notifications-card">
       <div className="header">
@@ -22,19 +27,24 @@ const Notif: React.FC = () => {
       </div>
 
       <ul className="notification-list">
-        {notifications.map((notif, index) => (
-          <li key={index} className="notification-item">
+        {items.length === 0 && (
+          <li className="notification-item">
+            <span className="message">Aucune notification (encore)</span>
+          </li>
+        )}
+        {items.map((notif: NotificationDTO) => (
+          <li key={notif.id} className="notification-item">
             <div className="icon">
               <FiAlertTriangle size={20} />
             </div>
             <span className="message">{notif.message}</span>
-            <span className="time">{notif.time}</span>
+            <span className="time">{formatAgo(notif.created_at)}</span>
           </li>
         ))}
       </ul>
 
       <div className="footer">
-        <a href="#">View all notifications</a>
+        <a href="/dashboard/notifications">Voir toutes les notifications</a>
       </div>
     </div>
   );
