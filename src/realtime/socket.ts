@@ -19,13 +19,12 @@ const API_URL =
     ? "http://localhost:3000" // dev: front 5173, back 3000
     : window.location.origin);
 
-export function getSocket(): Socket {
-  if (!socket) {
-    socket = io(API_URL, {
-      transports: ["websocket"],
-      // quand on fera l’auth WS :
-      // auth: { token: `Bearer ${localStorage.getItem("token")}` }
-    });
-  }
+socket = io(API_URL, {
+  transports: ["websocket"],
+  // quand on fera l’auth WS :
+  // auth: { token: `Bearer ${localStorage.getItem("token")}` }
+});
+
+export function getSocket(): Socket | null {
   return socket;
 }

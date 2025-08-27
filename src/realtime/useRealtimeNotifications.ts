@@ -1,20 +1,21 @@
+// src/hooks/useRealtimeNotifications.ts
 import { useEffect, useState } from "react";
-import { getSocket, type NotificationDTO } from "./socket";
+import {type NotificationDTO } from "../realtime/socket";
+import { subscribeToNotifications } from "../realtime/socketEvents";
 
 export function useRealtimeNotifications() {
   const [items, setItems] = useState<NotificationDTO[]>([]);
 
   useEffect(() => {
-    const socket = getSocket();
-
-    const onNew = (n: NotificationDTO) => {
-      setItems((prev) => [n, ...prev]); // on empile en tête
-    };
-
-    socket.on("notification:new", onNew);
+    const unsubscribe = subscribeToNotifications((n) => {
+      setItems((prev) => {
+        if (prev.some((item) => item.id === n.id)) return prev;
+        return [n, ...prev];
+      });
+    });
 
     return () => {
-      socket.off("notification:new", onNew); // on nettoie juste l'écouteur
+      unsubscribe(); // 👈 propre et réutilisable
     };
   }, []);
 
