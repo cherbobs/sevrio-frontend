@@ -98,7 +98,7 @@ const Notif: React.FC = () => {
 
         {!loading && !error && allNotifications.length === 0 && (
           <li className="notification-item">
-            <span className="message">Aucune notification (encore)</span>
+            <span className="message">Aucunes notifications</span>
           </li>
         )}
 
