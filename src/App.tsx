@@ -11,6 +11,7 @@ import Lois_RSE from './pages/Lois_RSE';
 import Notifications from './pages/Notifications';
 import Parametres from './pages/Parametres';
 import Aide from './pages/Aide';
+import ProtectedRoute from './ProtectedRoute';
 
 function App() {
   return (
@@ -25,9 +26,24 @@ function App() {
         <Route path="graphe" element={<Graphe />} />
         <Route path="plans" element={<Plans />} />
         <Route path="lois_rse" element={<Lois_RSE />} />
-        <Route path="notifications" element={<Notifications />} />
-        <Route path="parametres" element={<Parametres />} />
         <Route path="aide" element={<Aide />} />
+        {/* ✅ Notifications et Paramètres accessibles uniquement pour les admins */}
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <Notifications />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/parametres"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <Parametres />
+            </ProtectedRoute>
+          }
+        />
       </Route>
     </Routes>
   );

@@ -14,19 +14,23 @@ export default function Login() {
     setErrorMsg('');
 
     try {
-      const res = await axios.post('http://localhost:3000/api/auth/login', {
+      const res = await axios.post('http://localhost:3000/auth/login', {
         email,
         password,
       });
 
       const { token, user } = res.data;
 
-      if (user.role !== 'admin') {
-        setErrorMsg("Accès refusé : vous n'avez pas le rôle admin.");
+      if (user.role !== 'admin' && user.role !== 'user') {
+        setErrorMsg("Accès refusé : vous n'avez pas le rôle admin ou user.");
         return;
       }
 
+      // ✅ On stocke token + role + email
       localStorage.setItem('token', token);
+      localStorage.setItem('role', user.role);
+      localStorage.setItem('email', user.email);
+
       navigate('/dashboard');
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response?.data?.message) {
@@ -62,7 +66,7 @@ export default function Login() {
           <button className="login-btn" type="submit">Se connecter</button>
         </form>
         <div className="login-register">
-           <Link to="/register" className="btn btn-register">
+          <Link to="/register" className="btn btn-register">
             S'inscrire
           </Link>
         </div>
