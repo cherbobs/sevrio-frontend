@@ -20,15 +20,15 @@ export default function Register() {
     }
 
     try {
-      const res = await axios.post('http://localhost:3000/api/auth/register', {
+      const res = await axios.post('http://localhost:3000/auth/register', {
         email,
         password,
       });
 
       const { token, user } = res.data;
 
-      if (user.role !== 'admin') {
-        setErrorMsg("Accès refusé : vous n'avez pas le rôle admin.");
+      if (user.role !== 'user') {
+        setErrorMsg("Accès refusé : vous n'avez pas le rôle user.");
         return;
       }
 
