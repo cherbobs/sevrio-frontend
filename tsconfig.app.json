@@ -15,6 +15,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "types": ["react", "react-dom"],
+    "typeRoots": ["./node_modules/@types"],
 
     /* Linting */
     "strict": true,

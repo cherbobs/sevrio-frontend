@@ -1,41 +1,47 @@
-import { Routes, Route } from 'react-router-dom';
-import Home from './pages/Home';
-import Register from './pages/Register';
-import Login from './pages/Login';
-import ProtectedRoute from './components/PrivateRoute';
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Register from "./pages/Register";
+import Login from "./pages/Login";
 
-import LayoutSidebar from './pages/LayoutSidebar';
-import Dashboard from './pages/Dashboard';
-import Graphe from './pages/Graphe';
-import Plans from './pages/Plans';
-import Lois_RSE from './pages/Lois_RSE';
-import Notifications from './pages/Notifications';
-import Parametres from './pages/Parametres';
-import Aide from './pages/Aide';
-import ProtectedRoute from './ProtectedRoute';
+import LayoutSidebar from "./pages/LayoutSidebar";
+import Dashboard from "./pages/Dashboard";
+import Graphe from "./pages/Graphe";
+import Plans from "./pages/Plans";
+import Lois_RSE from "./pages/Lois_RSE";
+import Notifications from "./pages/Notifications";
+import Parametres from "./pages/Parametres";
+import Aide from "./pages/Aide";
+import ProtectedRoute from "./ProtectedRoute";
 
-function App() {
+export default function App() {
   return (
     <Routes>
-      {/* Pages publiques SANS sidebar */}
+      {/* Pages publiques */}
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
 
-      {/* Pages privées AVEC sidebar (après connexion) */}
-      <Route path="/dashboard" element={
-        <ProtectedRoute>
-          <LayoutSidebar />
-        </ProtectedRoute>
-      }>
-        <Route index element={<Dashboard />} /> {/* Route par défaut sur /dashboard */}
+      {/* Pages privées avec Sidebar */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["user", "admin"]}>
+            <LayoutSidebar />
+          </ProtectedRoute>
+        }
+      >
+        {/* Page par défaut quand on est sur /dashboard */}
+        <Route index element={<Dashboard />} />
+
+        {/* Autres pages relatives */}
         <Route path="graphe" element={<Graphe />} />
         <Route path="plans" element={<Plans />} />
         <Route path="lois_rse" element={<Lois_RSE />} />
         <Route path="aide" element={<Aide />} />
-        {/* ✅ Notifications et Paramètres accessibles uniquement pour les admins */}
+
+        {/* Admin uniquement */}
         <Route
-          path="/notifications"
+          path="notifications"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <Notifications />
@@ -43,7 +49,7 @@ function App() {
           }
         />
         <Route
-          path="/parametres"
+          path="parametres"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
               <Parametres />
@@ -54,5 +60,3 @@ function App() {
     </Routes>
   );
 }
-
-export default App;

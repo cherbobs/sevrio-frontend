@@ -18,8 +18,10 @@ const Dashboard: React.FC = () => {
         </div>
 
         <div className="notif-stat">
-          
-          <Notif />
+          {/* 🔹 Notif ne doit jamais planter le rendu */}
+          <React.Suspense fallback={<p>Chargement des notifications…</p>}>
+            <Notif />
+          </React.Suspense>
           <Stats />
         </div>
       </div>
