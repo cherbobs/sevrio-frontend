@@ -358,7 +358,7 @@ export default function Parametres() {
 
   return (
     <div className="parametres-container">
-      <h1>⚙️ Paramètres du système</h1>
+      <h1>Paramètres du système</h1>
 
       {errorMsg && <div className="error">{errorMsg}</div>}
       {successMsg && <div className="success">{successMsg}</div>}
@@ -369,32 +369,32 @@ export default function Parametres() {
           className={`tab-button ${activeTab === "users" ? "active" : ""}`}
           onClick={() => setActiveTab("users")}
         >
-          👥 Utilisateurs
+          Utilisateurs
         </button>
         <button
           className={`tab-button ${activeTab === "floors" ? "active" : ""}`}
           onClick={() => setActiveTab("floors")}
         >
-          🏢 Étages
+          Étages
         </button>
         <button
           className={`tab-button ${activeTab === "rooms" ? "active" : ""}`}
           onClick={() => setActiveTab("rooms")}
         >
-          🚪 Salles
+          Salles
         </button>
         <button
           className={`tab-button ${activeTab === "sensors" ? "active" : ""}`}
           onClick={() => setActiveTab("sensors")}
         >
-          📡 Capteurs
+          Capteurs
         </button>
       </div>
 
       {/* ONGLET UTILISATEURS */}
       {activeTab === "users" && (
         <div className="tab-content">
-          <h2>👥 Gestion des utilisateurs</h2>
+          <h2>Gestion des utilisateurs</h2>
 
           {/* Filtres utilisateurs */}
           <div className="filters">
@@ -510,7 +510,7 @@ export default function Parametres() {
                 disabled={!pagination.hasPrev}
                 className={!pagination.hasPrev ? "disabled" : ""}
               >
-                ⬅️ Précédent
+                Précédent
               </button>
               <span className="page-info">
                 Page {pagination.currentPage} sur {pagination.totalPages}
@@ -520,14 +520,14 @@ export default function Parametres() {
                 disabled={!pagination.hasNext}
                 className={!pagination.hasNext ? "disabled" : ""}
               >
-                Suivant ➡️
+                Suivant
               </button>
             </div>
           )}
 
           {/* Formulaire création utilisateur */}
           <div className="create-user-section">
-            <h3>➕ Créer un utilisateur</h3>
+            <h3>Créer un utilisateur</h3>
             <form className="create-user-form" onSubmit={handleCreateUser}>
               <div className="form-group">
                 <input
