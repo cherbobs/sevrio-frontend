@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
+import "../styles/SensorsTab.scss";
 
 interface Floor {
   id: number;
@@ -77,12 +78,10 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
     fetchSensors();
     fetchFloors();
     fetchRooms();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     fetchSensors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sensorPage, sensorSearch, filterFloor, filterRoom, filterStatus]);
 
   const fetchFloors = async () => {
@@ -168,7 +167,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         axiosConfig
       );
 
-      setSuccessMsg("Capteur créé avec succès ✅");
+      setSuccessMsg("Capteur créé avec succès");
       setNewSensorAddress("");
       setNewSensorRoom("");
       await fetchSensors();
@@ -191,7 +190,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         axiosConfig
       );
 
-      setSuccessMsg("Salle du capteur mise à jour ✅");
+      setSuccessMsg("Salle du capteur mise à jour");
       await fetchSensors();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -211,7 +210,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
   const handleDeleteSensor = async (address: string) => {
     try {
       const confirmDelete = window.confirm(
-        `⚠️ Supprimer le capteur "${address}" ?\n\nATTENTION: Toutes les mesures historiques seront également supprimées !`
+        `Supprimer le capteur "${address}" ?\n\nATTENTION: Toutes les mesures historiques seront également supprimées !`
       );
       if (!confirmDelete) return;
 
@@ -219,7 +218,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
       await axios.delete(`http://localhost:3000/api/backoffice/sensors/${address}`, axiosConfig);
 
-      setSuccessMsg(`Capteur "${address}" supprimé ✅`);
+      setSuccessMsg(`Capteur "${address}" supprimé`);
       await fetchSensors();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -268,9 +267,8 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
   return (
     <div className="tab-content">
-      <h2>📡 Gestion des capteurs</h2>
+      <h2>Gestion des capteurs</h2>
 
-      {/* Statistiques des capteurs */}
       <div className="sensors-stats">
         <div className="stat-card">
           <div className="stat-value">{statusCounts.online}</div>
@@ -286,7 +284,6 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         </div>
       </div>
 
-      {/* Filtres capteurs */}
       <div className="filters">
         <input
           type="text"
@@ -342,14 +339,12 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         </select>
       </div>
 
-      {/* Statistiques capteurs */}
       {sensorPagination.totalSensors > 0 && (
         <div className="stats">
           <p>Total: {sensorPagination.totalSensors} capteurs | Page {sensorPagination.currentPage} sur {sensorPagination.totalPages}</p>
         </div>
       )}
 
-      {/* Tableau des capteurs */}
       {loading ? (
         <div className="loading"><p>Chargement...</p></div>
       ) : (
@@ -422,7 +417,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
                       title="Supprimer le capteur"
                       disabled={loadingActions[`sensor-${sensor.source_adress}`] === 'delete'}
                     >
-                      {loadingActions[`sensor-${sensor.source_adress}`] === 'delete' ? '⏳' : '🗑️'} Supprimer
+                      {loadingActions[`sensor-${sensor.source_adress}`] === 'delete'} Supprimer
                     </button>
                   </td>
                 </tr>
@@ -432,7 +427,6 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         </table>
       )}
 
-      {/* Pagination capteurs */}
       {sensorPagination.totalPages > 1 && (
         <div className="pagination">
           <button
@@ -440,7 +434,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
             disabled={!sensorPagination.hasPrev}
             className={!sensorPagination.hasPrev ? 'disabled' : ''}
           >
-            ⬅️ Précédent
+            Précédent
           </button>
           <span className="page-info">
             Page {sensorPagination.currentPage} sur {sensorPagination.totalPages}
@@ -450,14 +444,13 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
             disabled={!sensorPagination.hasNext}
             className={!sensorPagination.hasNext ? 'disabled' : ''}
           >
-            Suivant ➡️
+            Suivant
           </button>
         </div>
       )}
 
-      {/* Formulaire création capteur */}
       <div className="create-section">
-        <h3>➕ Créer un capteur</h3>
+        <h3>Créer un capteur</h3>
         <form className="create-form" onSubmit={handleCreateSensor}>
           <div className="form-group">
             <input

@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import axios, { type AxiosRequestConfig } from "axios";
+import "../styles/FloorsTab.scss";
 
 interface Room {
   id: number;
   name: string;
   floor_id: number;
-  sensors?: unknown[]; // unknown au lieu de any
+  sensors?: unknown[]; 
 }
 
 interface Floor {
@@ -28,7 +29,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
   useEffect(() => {
     fetchFloors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, []);
 
   const fetchFloors = async () => {
@@ -64,7 +65,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
         axiosConfig
       );
 
-      setSuccessMsg("Étage créé avec succès ✅");
+      setSuccessMsg("Étage créé avec succès");
       setNewFloorName("");
       await fetchFloors();
     } catch (err: unknown) {
@@ -79,7 +80,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
   const handleDeleteFloor = async (id: number, name: string) => {
     try {
       const confirmDelete = window.confirm(
-        `⚠️ Supprimer l'étage "${name}" ?\n\nATTENTION: Tous les salles de cet étage seront également supprimées !`
+        ` Supprimer l'étage "${name}" ?\n\nATTENTION: Tous les salles de cet étage seront également supprimées !`
       );
       if (!confirmDelete) return;
 
@@ -87,7 +88,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
       await axios.delete(`http://localhost:3000/api/backoffice/floors/${id}`, axiosConfig);
 
-      setSuccessMsg(`Étage "${name}" supprimé ✅`);
+      setSuccessMsg(`Étage "${name}" supprimé `);
       await fetchFloors();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -106,7 +107,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
   return (
     <div className="tab-content">
-      <h2>🏢 Gestion des étages</h2>
+      <h2> Gestion des étages</h2>
 
       {loading ? (
         <div className="loading"><p>Chargement...</p></div>
@@ -123,7 +124,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
                     disabled={loadingActions[`floor-${floor.id}`] === 'delete'}
                     title="Supprimer l'étage"
                   >
-                    {loadingActions[`floor-${floor.id}`] === 'delete' ? '⏳' : '🗑️'}
+                    {loadingActions[`floor-${floor.id}`] === 'delete' } Supprimer
                   </button>
                 </div>
                 <div className="floor-stats">
@@ -135,7 +136,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
           </div>
 
           <div className="create-section">
-            <h3>➕ Créer un étage</h3>
+            <h3> Créer un étage</h3>
             <form className="create-form" onSubmit={handleCreateFloor}>
               <div className="form-group">
                 <input

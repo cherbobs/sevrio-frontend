@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import type { AxiosRequestConfig } from "axios";
+import "../styles/RoomsTab.scss";
 
 interface Floor {
   id: number;
@@ -12,7 +13,7 @@ interface Room {
   name: string;
   floor_id: number;
   floor?: Floor;
-  sensors?: unknown[]; // use unknown if sensor shape is not defined
+  sensors?: unknown[];
 }
 
 interface RoomsTabProps {
@@ -32,7 +33,6 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
   useEffect(() => {
     fetchRooms();
     fetchFloors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchFloors = async () => {
@@ -91,7 +91,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
         axiosConfig
       );
 
-      setSuccessMsg("Salle créée avec succès ✅");
+      setSuccessMsg("Salle créée avec succès");
       setNewRoomName("");
       setNewRoomFloor("");
       await fetchRooms();
@@ -107,7 +107,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
   const handleDeleteRoom = async (id: number, name: string) => {
     try {
       const confirmDelete = window.confirm(
-        `⚠️ Supprimer la salle "${name}" ?\n\nATTENTION: Tous les capteurs de cette salle seront désassignés !`
+        `Supprimer la salle "${name}" ?\n\nATTENTION: Tous les capteurs de cette salle seront désassignés !`
       );
       if (!confirmDelete) return;
 
@@ -115,7 +115,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
       await axios.delete(`http://localhost:3000/api/backoffice/rooms/${id}`, axiosConfig);
 
-      setSuccessMsg(`Salle "${name}" supprimée ✅`);
+      setSuccessMsg(`Salle "${name}" supprimée`);
       await fetchRooms();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -134,7 +134,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
   return (
     <div className="tab-content">
-      <h2>🚪 Gestion des salles</h2>
+      <h2>Gestion des salles</h2>
 
       {loading ? (
         <div className="loading"><p>Chargement...</p></div>
@@ -157,7 +157,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
                             disabled={loadingActions[`room-${room.id}`] === 'delete'}
                             title="Supprimer la salle"
                           >
-                            {loadingActions[`room-${room.id}`] === 'delete' ? '⏳' : '🗑️'}
+                            {loadingActions[`room-${room.id}`] === 'delete'} Supprimer
                           </button>
                         </div>
                         <div className="room-stats">
@@ -174,7 +174,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
           </div>
 
           <div className="create-section">
-            <h3>➕ Créer une salle</h3>
+            <h3>Créer une salle</h3>
             <form className="create-form" onSubmit={handleCreateRoom}>
               <div className="form-group">
                 <input
