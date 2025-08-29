@@ -26,17 +26,18 @@
       gap: 10px;
 
       .stat-circle {
-        width: 40px;
-        height: 40px;
+        width: 60px;      
+        height: 60px;     
         border-radius: 50%;
-        border: 5px solid;
+        border: 6px solid;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: bold;
-        font-size: 12px;
+        font-size: 14px;  
         color: #333;
-      }
+}
+
 
       .stat-info {
         .stat-label {
@@ -71,4 +72,20 @@
       line-height: 1.2;
     }
   }
+  
+  .stat-circle-content {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 12px;
+}
+
+.stat-unit {
+  font-size: 10px;
+}
+
 }

@@ -1,37 +1,103 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "../styles/Stats.scss";
 
 interface Stat {
   label: string;
   value: number;
-  status: string;
   color: string;
+  score: number;
+  status: string;
 }
 
-const stats: Stat[] = [
-  { label: "Température", value: 78, status: "Satisfaisant", color: "#FFA500" }, // orange
-  { label: "Humidité", value: 88, status: "Très bien", color: "#00BFFF" }, // blue
-  { label: "Pression", value: 96, status: "Excellent", color: "#28a745" }, // green
-];
-
-const average = Math.round(stats.reduce((acc, s) => acc + s.value, 0) / stats.length);
+function statusFromScore(score: number): string {
+  if (score >= 80) return "Très bien";
+  if (score >= 60) return "Satisfaisant";
+  return "À surveiller";
+}
 
 const Stats: React.FC = () => {
+  const [stats, setStats] = useState<Stat[]>([]);
+  const [average, setAverage] = useState<number>(0);
+
+  useEffect(() => {
+    const fetchAverages = async () => {
+      try {
+        const res = await fetch("http://localhost:3000/api/measurements/averages", {
+          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+        });
+        if (!res.ok) throw new Error("Erreur API");
+        const data = await res.json();
+
+        const temperature = parseFloat(data.temperature);
+        const humidity = parseFloat(data.humidity);
+        const pressure = parseFloat(data.pressure) / 100; // en hPa
+
+        // Scores de conformité
+        const tempScore = temperature >= 19 && temperature <= 25 ? 100 : Math.max(0, 100 - Math.abs(temperature - 22) * 5);
+        const humScore = humidity >= 40 && humidity <= 60 ? 100 : Math.max(0, 100 - Math.abs(humidity - 50) * 2);
+        const presScore = pressure >= 990 && pressure <= 1020 ? 100 : Math.max(0, 100 - Math.abs(pressure - 1010) * 0.5);
+
+        const updatedStats: Stat[] = [
+          {
+            label: "Température",
+            value: temperature,
+            color: "#FFA500",
+            score: tempScore,
+            status: statusFromScore(tempScore),
+          },
+          {
+            label: "Humidité",
+            value: humidity,
+            color: "#00BFFF",
+            score: humScore,
+            status: statusFromScore(humScore),
+          },
+          {
+            label: "Pression",
+            value: pressure,
+            color: "#28a745",
+            score: presScore,
+            status: statusFromScore(presScore),
+          },
+        ];
+
+        setStats(updatedStats);
+
+        const avgValue = (tempScore + humScore + presScore) / 3;
+        setAverage(Math.round(avgValue));
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchAverages();
+  }, []);
+
   return (
     <div className="statistics-card">
       <div className="stats-left">
         <h3>Statistiques</h3>
-        {stats.map((stat, index) => (
-          <div className="stat-item" key={index}>
-            <div
-              className="stat-circle"
-              style={{ borderColor: stat.color }}
-            >
-              <span>{stat.value}%</span>
+        {stats.map((stat, i) => (
+          <div className="stat-item" key={i}>
+            <div className="stat-circle" style={{ borderColor: stat.color }}>
+              {stat.label === "Pression" ? (
+                <div className="stat-circle-content">
+                  <span className="stat-value">{stat.value.toFixed(1)}</span>
+                  <span className="stat-unit">hPa</span>
+                </div>
+              ) : (
+                <span>
+                  {stat.label === "Température"
+                    ? `${stat.value.toFixed(1)}°C`
+                    : `${stat.value.toFixed(1)}%`}
+                </span>
+              )}
             </div>
             <div className="stat-info">
               <p className="stat-label">{stat.label}</p>
-              <p className="stat-status">{stat.status}</p>
+              <p className="stat-status" style={{ color: stat.color }}>
+                {stat.status} — {stat.score.toFixed(1)}%
+              </p>
             </div>
           </div>
         ))}
@@ -39,14 +105,7 @@ const Stats: React.FC = () => {
 
       <div className="average-circle">
         <svg width="100" height="100">
-          <circle
-            cx="50"
-            cy="50"
-            r="45"
-            stroke="#e6e6e6"
-            strokeWidth="10"
-            fill="none"
-          />
+          <circle cx="50" cy="50" r="45" stroke="#e6e6e6" strokeWidth="10" fill="none" />
           <circle
             cx="50"
             cy="50"
@@ -55,9 +114,7 @@ const Stats: React.FC = () => {
             strokeWidth="10"
             fill="none"
             strokeDasharray={`${2 * Math.PI * 45}`}
-            strokeDashoffset={`${
-              2 * Math.PI * 45 * (1 - average / 100)
-            }`}
+            strokeDashoffset={`${2 * Math.PI * 45 * (1 - average / 100)}`}
             strokeLinecap="round"
             transform="rotate(-90 50 50)"
           />
