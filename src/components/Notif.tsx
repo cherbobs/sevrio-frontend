@@ -7,7 +7,7 @@ import type { NotificationDTO } from "../realtime/socket";
 function formatAgo(iso: string = "") {
   const d = new Date(iso || Date.now());
   const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (diffSec < 60) return "à l’instant";
+  if (diffSec < 60) return "À l'instant";
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin} min`;
   const diffH = Math.floor(diffMin / 60);
@@ -22,6 +22,7 @@ const Notif: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const { items: realtimeItems } = useRealtimeNotifications();
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -34,7 +35,7 @@ const Notif: React.FC = () => {
           return;
         }
 
-        const res = await fetch("http://localhost:3000/api/notifications", {
+        const res = await fetch(`${API_BASE_URL}/notifications`, {
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
@@ -64,7 +65,7 @@ const Notif: React.FC = () => {
     };
 
     fetchNotifications();
-  }, []);
+  }, [API_BASE_URL]);
 
   const allNotifications = [...realtimeItems, ...(backendItems || [])].sort(
     (a, b) => {

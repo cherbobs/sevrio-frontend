@@ -10,6 +10,8 @@ export default function Register() {
   const [errorMsg, setErrorMsg] = useState('');
   const navigate = useNavigate();
 
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -20,7 +22,7 @@ export default function Register() {
     }
 
     try {
-      const res = await axios.post('http://localhost:3000/api/auth/register', {
+      const res = await axios.post(`${API_BASE_URL}/auth/register`, {
         email,
         password,
       });

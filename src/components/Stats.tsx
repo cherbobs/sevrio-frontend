@@ -19,10 +19,12 @@ const Stats: React.FC = () => {
   const [stats, setStats] = useState<Stat[]>([]);
   const [average, setAverage] = useState<number>(0);
 
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
   useEffect(() => {
     const fetchAverages = async () => {
       try {
-        const res = await fetch("http://localhost:3000/api/measurements/averages", {
+        const res = await fetch(`${API_BASE_URL}/measurements/averages`, {
           headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
         });
         if (!res.ok) throw new Error("Erreur API");
@@ -71,7 +73,7 @@ const Stats: React.FC = () => {
     };
 
     fetchAverages();
-  }, []);
+  }, [API_BASE_URL]);
 
   return (
     <div className="statistics-card">

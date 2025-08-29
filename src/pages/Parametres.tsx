@@ -75,6 +75,7 @@ export default function Parametres() {
   const [loadingActions, setLoadingActions] = useState<Record<number, UserAction>>({});
 
   const token = localStorage.getItem("token");
+  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
   // Debug du token
   useEffect(() => {
@@ -145,7 +146,7 @@ export default function Parametres() {
       }
 
       const res = await axios.get<{ users: User[]; pagination: Pagination }>(
-        "http://localhost:3000/api/backoffice/users",
+        `${API_URL}/backoffice/users`,
         {
           ...axiosConfig,
           params,
@@ -173,7 +174,7 @@ export default function Parametres() {
   const fetchRoles = async () => {
     try {
       const res = await axios.get<{ roles: Role[] }>(
-        "http://localhost:3000/api/backoffice/roles",
+        `${API_URL}/backoffice/roles`,
         axiosConfig
       );
       setRoles(res.data.roles || []);
@@ -207,7 +208,7 @@ export default function Parametres() {
 
     try {
       await axios.post(
-        "http://localhost:3000/api/backoffice/users",
+        `${API_URL}/backoffice/users`,
         {
           email: newEmail.trim(),
           password: newPassword,
@@ -236,7 +237,7 @@ export default function Parametres() {
       setLoadingActions((prev) => ({ ...prev, [id]: "role" }));
 
       await axios.put(
-        `http://localhost:3000/api/backoffice/users/${id}/role`,
+        `${API_URL}/backoffice/users/${id}/role`,
         { role },
         axiosConfig
       );
@@ -265,7 +266,7 @@ export default function Parametres() {
       setLoadingActions((prev) => ({ ...prev, [id]: "reset" }));
 
       const res = await axios.post<{ temporaryPassword: string; user: { email: string } }>(
-        `http://localhost:3000/api/backoffice/users/${id}/reset-password`,
+        `${API_URL}/backoffice/users/${id}/reset-password`,
         {},
         axiosConfig
       );
@@ -308,7 +309,7 @@ export default function Parametres() {
 
       setLoadingActions((prev) => ({ ...prev, [id]: "delete" }));
 
-      await axios.delete(`http://localhost:3000/api/backoffice/users/${id}`, axiosConfig);
+      await axios.delete(`${API_URL}/backoffice/users/${id}`, axiosConfig);
 
       setSuccessMsg(`Utilisateur "${email}" supprimé avec succès ✅`);
       await fetchUsers();

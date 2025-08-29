@@ -42,13 +42,14 @@ const GraphePage: React.FC = () => {
   const [dataByMetric, setDataByMetric] = useState<{ name: string; value: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
   const monthMap: Record<string, number> = { Mars: 3, Avril: 4, Mai: 5, Juin:6, Juillet:7, Août:8 };
 
   const fetchStats = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:3000/api/measurements/stats', {
+      const res = await fetch(`${API_BASE_URL}/measurements/stats`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const json: Record<string, SensorData> = await res.json();
@@ -91,7 +92,7 @@ const GraphePage: React.FC = () => {
 
   useEffect(() => {
     fetchStats();
-  }, [tab, scale, month]);
+  }, [tab, scale, month, API_BASE_URL]);
 
   return (
     <div className="graph-container">
