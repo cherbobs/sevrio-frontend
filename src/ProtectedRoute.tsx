@@ -1,7 +1,8 @@
 import { Navigate } from "react-router-dom";
+import type { ReactElement } from "react";
 
 interface ProtectedRouteProps {
-  children: JSX.Element;
+  children: ReactElement;
   allowedRoles: string[];
 }
 

@@ -12,9 +12,12 @@ export type NotificationDTO = {
 // On garde une seule connexion pour toute l'app
 let socket: Socket | null = null;
 
+// Typage propre de import.meta.env (évite `any`)
+const env = import.meta.env as ImportMetaEnv;
+
 // URL de ton backend : .env vite -> VITE_API_URL=https://... ou http://localhost:3000
-const API_URL =
-  (import.meta as any).env?.VITE_API_URL ||
+const API_URL: string =
+  env.VITE_API_URL ??
   (window.location.origin.includes("5173")
     ? "http://localhost:3000" // dev: front 5173, back 3000
     : window.location.origin);

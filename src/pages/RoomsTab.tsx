@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 interface Floor {
   id: number;
@@ -11,11 +12,11 @@ interface Room {
   name: string;
   floor_id: number;
   floor?: Floor;
-  sensors?: any[];
+  sensors?: unknown[]; // use unknown if sensor shape is not defined
 }
 
 interface RoomsTabProps {
-  axiosConfig: any;
+  axiosConfig?: AxiosRequestConfig;
   setErrorMsg: (msg: string) => void;
   setSuccessMsg: (msg: string) => void;
 }
@@ -25,21 +26,26 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(true);
   const [newRoomName, setNewRoomName] = useState("");
-  const [newRoomFloor, setNewRoomFloor] = useState("");
-  const [loadingActions, setLoadingActions] = useState<{ [key: string]: string }>({});
+  const [newRoomFloor, setNewRoomFloor] = useState<string>("");
+  const [loadingActions, setLoadingActions] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchRooms();
     fetchFloors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchFloors = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
       setFloors(res.data.floors || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching floors:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur récupération des étages");
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur récupération des étages");
+      } else {
+        setErrorMsg("Erreur récupération des étages");
+      }
     }
   };
 
@@ -47,15 +53,19 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
     try {
       setLoading(true);
       const params = { limit: 50 };
-      
-      const res = await axios.get("http://localhost:3000/backoffice/rooms", {
+
+      const res = await axios.get<{ rooms?: Room[] }>("http://localhost:3000/api/backoffice/rooms", {
         ...axiosConfig,
         params
       });
       setRooms(res.data.rooms || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching rooms:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur récupération des salles");
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur récupération des salles");
+      } else {
+        setErrorMsg("Erreur récupération des salles");
+      }
     } finally {
       setLoading(false);
     }
@@ -73,20 +83,24 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
     try {
       await axios.post(
-        "http://localhost:3000/backoffice/rooms",
-        { 
+        "http://localhost:3000/api/backoffice/rooms",
+        {
           name: newRoomName.trim(),
-          floor_id: parseInt(newRoomFloor)
+          floor_id: parseInt(newRoomFloor, 10)
         },
         axiosConfig
       );
-      
+
       setSuccessMsg("Salle créée avec succès ✅");
       setNewRoomName("");
       setNewRoomFloor("");
       await fetchRooms();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur création salle");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur création salle");
+      } else {
+        setErrorMsg("Erreur création salle");
+      }
     }
   };
 
@@ -99,12 +113,16 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
       setLoadingActions(prev => ({ ...prev, [`room-${id}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/backoffice/rooms/${id}`, axiosConfig);
-      
+      await axios.delete(`http://localhost:3000/api/backoffice/rooms/${id}`, axiosConfig);
+
       setSuccessMsg(`Salle "${name}" supprimée ✅`);
       await fetchRooms();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur suppression salle");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur suppression salle");
+      } else {
+        setErrorMsg("Erreur suppression salle");
+      }
     } finally {
       setLoadingActions(prev => {
         const newState = { ...prev };
@@ -133,7 +151,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
                       <div key={room.id} className="room-card">
                         <div className="room-header">
                           <h4>{room.name}</h4>
-                          <button 
+                          <button
                             onClick={() => handleDeleteRoom(room.id, room.name)}
                             className="btn-delete-small"
                             disabled={loadingActions[`room-${room.id}`] === 'delete'}
@@ -155,7 +173,6 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
             ))}
           </div>
 
-          {/* Formulaire création salle */}
           <div className="create-section">
             <h3>➕ Créer une salle</h3>
             <form className="create-form" onSubmit={handleCreateRoom}>

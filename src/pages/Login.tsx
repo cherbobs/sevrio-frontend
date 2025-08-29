@@ -14,7 +14,7 @@ export default function Login() {
     setErrorMsg('');
 
     try {
-      const res = await axios.post('http://localhost:3000/auth/login', {
+      const res = await axios.post('http://localhost:3000/api/auth/login', {
         email,
         password,
       });

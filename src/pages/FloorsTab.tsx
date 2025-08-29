@@ -1,5 +1,12 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useEffect, useState, type FormEvent } from "react";
+import axios, { type AxiosRequestConfig } from "axios";
+
+interface Room {
+  id: number;
+  name: string;
+  floor_id: number;
+  sensors?: unknown[]; // unknown au lieu de any
+}
 
 interface Floor {
   id: number;
@@ -7,15 +14,8 @@ interface Floor {
   rooms?: Room[];
 }
 
-interface Room {
-  id: number;
-  name: string;
-  floor_id: number;
-  sensors?: any[];
-}
-
 interface FloorsTabProps {
-  axiosConfig: any;
+  axiosConfig?: AxiosRequestConfig;
   setErrorMsg: (msg: string) => void;
   setSuccessMsg: (msg: string) => void;
 }
@@ -24,26 +24,30 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
   const [floors, setFloors] = useState<Floor[]>([]);
   const [loading, setLoading] = useState(true);
   const [newFloorName, setNewFloorName] = useState("");
-  const [loadingActions, setLoadingActions] = useState<{ [key: string]: string }>({});
+  const [loadingActions, setLoadingActions] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchFloors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchFloors = async () => {
     try {
       setLoading(true);
-      const res = await axios.get("http://localhost:3000/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
       setFloors(res.data.floors || []);
-    } catch (err: any) {
-      console.error("Error fetching floors:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur récupération des étages");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur récupération des étages");
+      } else {
+        setErrorMsg("Erreur récupération des étages");
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCreateFloor = async (e: React.FormEvent) => {
+  const handleCreateFloor = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
     setSuccessMsg("");
@@ -55,16 +59,20 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
     try {
       await axios.post(
-        "http://localhost:3000/backoffice/floors",
+        "http://localhost:3000/api/backoffice/floors",
         { name: newFloorName.trim() },
         axiosConfig
       );
-      
+
       setSuccessMsg("Étage créé avec succès ✅");
       setNewFloorName("");
       await fetchFloors();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur création étage");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur création étage");
+      } else {
+        setErrorMsg("Erreur création étage");
+      }
     }
   };
 
@@ -77,12 +85,16 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
       setLoadingActions(prev => ({ ...prev, [`floor-${id}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/backoffice/floors/${id}`, axiosConfig);
-      
+      await axios.delete(`http://localhost:3000/api/backoffice/floors/${id}`, axiosConfig);
+
       setSuccessMsg(`Étage "${name}" supprimé ✅`);
       await fetchFloors();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur suppression étage");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur suppression étage");
+      } else {
+        setErrorMsg("Erreur suppression étage");
+      }
     } finally {
       setLoadingActions(prev => {
         const newState = { ...prev };
@@ -105,7 +117,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
               <div key={floor.id} className="floor-card">
                 <div className="floor-header">
                   <h4>{floor.name}</h4>
-                  <button 
+                  <button
                     onClick={() => handleDeleteFloor(floor.id, floor.name)}
                     className="btn-delete-small"
                     disabled={loadingActions[`floor-${floor.id}`] === 'delete'}
@@ -122,7 +134,6 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
             ))}
           </div>
 
-          {/* Formulaire création étage */}
           <div className="create-section">
             <h3>➕ Créer un étage</h3>
             <form className="create-form" onSubmit={handleCreateFloor}>

@@ -1,20 +1,24 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 import FloorsTab from "./FloorsTab";
 import RoomsTab from "./RoomsTab";
 import SensorsTab from "./SensorsTab";
 import "../styles/Parametres.scss";
 
+// =========================
+// TYPES
+// =========================
+
 // Types pour les utilisateurs
 interface User {
   id: number;
   email: string;
-  role: string;
+  role: "user" | "admin";
   created_at: string;
 }
 
 interface Role {
-  value: string;
+  value: "user" | "admin";
   label: string;
 }
 
@@ -25,6 +29,19 @@ interface Pagination {
   hasNext: boolean;
   hasPrev: boolean;
 }
+
+interface FetchUsersParams {
+  page: number;
+  limit: number;
+  search?: string;
+  role?: "user" | "admin";
+}
+
+type UserAction = "role" | "reset" | "delete";
+
+// =========================
+// COMPONENT
+// =========================
 
 export default function Parametres() {
   // États pour les utilisateurs
@@ -42,7 +59,7 @@ export default function Parametres() {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
-  const [activeTab, setActiveTab] = useState<'users' | 'floors' | 'rooms' | 'sensors'>('users');
+  const [activeTab, setActiveTab] = useState<"users" | "floors" | "rooms" | "sensors">("users");
 
   // États pour les filtres utilisateurs
   const [page, setPage] = useState(1);
@@ -52,30 +69,30 @@ export default function Parametres() {
   // États pour les formulaires utilisateurs
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [newRole, setNewRole] = useState("user");
+  const [newRole, setNewRole] = useState<"user" | "admin">("user");
 
   // États pour les actions en cours
-  const [loadingActions, setLoadingActions] = useState<{ [key: string]: string }>({});
+  const [loadingActions, setLoadingActions] = useState<Record<number, UserAction>>({});
 
   const token = localStorage.getItem("token");
 
   // Debug du token
   useEffect(() => {
     console.log("🔑 Current token:", token ? `${token.substring(0, 20)}...` : "NO TOKEN");
-    
+
     if (token) {
       try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
+        const payload = JSON.parse(atob(token.split(".")[1]));
         console.log("🎫 Token payload:", payload);
         console.log("⏰ Token expires:", new Date(payload.exp * 1000));
-        
+
         if (payload.exp * 1000 < Date.now()) {
           console.log("❌ Token expired!");
           setErrorMsg("Session expirée, veuillez vous reconnecter");
           localStorage.removeItem("token");
           localStorage.removeItem("userData");
         }
-      } catch (e) {
+      } catch {
         console.log("❌ Invalid token format");
         localStorage.removeItem("token");
         localStorage.removeItem("userData");
@@ -85,15 +102,15 @@ export default function Parametres() {
 
   // Configuration axios par défaut
   const axiosConfig = {
-    headers: { 
+    headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json'
-    }
+      "Content-Type": "application/json",
+    },
   };
 
   // Chargement initial selon l'onglet actif
   useEffect(() => {
-    if (activeTab === 'users') {
+    if (activeTab === "users") {
       fetchUsers();
       fetchRoles();
     }
@@ -101,7 +118,7 @@ export default function Parametres() {
 
   // Mise à jour lors des changements de filtres utilisateurs
   useEffect(() => {
-    if (activeTab === 'users') {
+    if (activeTab === "users") {
       fetchUsers();
     }
   }, [page, search, filterRole]);
@@ -115,40 +132,38 @@ export default function Parametres() {
       setLoading(true);
       setErrorMsg("");
 
-      const params: any = { 
+      const params: FetchUsersParams = {
         page: page,
-        limit: 10 
+        limit: 10,
       };
 
       if (search.trim()) {
         params.search = search.trim();
       }
-      if (filterRole && ['user', 'admin'].includes(filterRole)) {
-        params.role = filterRole;
+      if (filterRole && ["user", "admin"].includes(filterRole)) {
+        params.role = filterRole as "user" | "admin";
       }
 
-      console.log("Fetching users with params:", params);
-
-      const res = await axios.get("http://localhost:3000/backoffice/users", {
-        ...axiosConfig,
-        params
-      });
-
-      console.log("Response:", res.data);
+      const res = await axios.get<{ users: User[]; pagination: Pagination }>(
+        "http://localhost:3000/api/backoffice/users",
+        {
+          ...axiosConfig,
+          params,
+        }
+      );
 
       setUsers(res.data.users || []);
       if (res.data.pagination) {
         setPagination(res.data.pagination);
       }
-    } catch (err: any) {
-      console.error("Error fetching users:", err);
-      
-      if (err.response?.status === 401) {
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      if (error.response?.status === 401) {
         setErrorMsg("Session expirée, veuillez vous reconnecter");
         localStorage.removeItem("token");
         window.location.href = "/login";
       } else {
-        setErrorMsg(err.response?.data?.message || "Erreur récupération des utilisateurs");
+        setErrorMsg(error.response?.data?.message || "Erreur récupération des utilisateurs");
       }
     } finally {
       setLoading(false);
@@ -157,16 +172,19 @@ export default function Parametres() {
 
   const fetchRoles = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/backoffice/roles", axiosConfig);
-      console.log("Roles response:", res.data);
+      const res = await axios.get<{ roles: Role[] }>(
+        "http://localhost:3000/api/backoffice/roles",
+        axiosConfig
+      );
       setRoles(res.data.roles || []);
-    } catch (err: any) {
-      console.error("Erreur récupération rôles:", err);
-      if (err.response?.status !== 401) {
+    } catch (err) {
+      const error = err as AxiosError;
+      console.error("Erreur récupération rôles:", error);
+      if (error.response?.status !== 401) {
         console.warn("Could not fetch roles, using default ones");
         setRoles([
           { value: "user", label: "Utilisateur" },
-          { value: "admin", label: "Administrateur" }
+          { value: "admin", label: "Administrateur" },
         ]);
       }
     }
@@ -187,59 +205,49 @@ export default function Parametres() {
       return;
     }
 
-    if (!['user', 'admin'].includes(newRole)) {
-      setErrorMsg("Rôle invalide");
-      return;
-    }
-
     try {
-      const response = await axios.post(
-        "http://localhost:3000/backoffice/users",
-        { 
-          email: newEmail.trim(), 
-          password: newPassword, 
-          role: newRole 
+      await axios.post(
+        "http://localhost:3000/api/backoffice/users",
+        {
+          email: newEmail.trim(),
+          password: newPassword,
+          role: newRole,
         },
         axiosConfig
       );
-      
+
       setSuccessMsg("Utilisateur créé avec succès ✅");
       setNewEmail("");
       setNewPassword("");
       setNewRole("user");
-      
+
       await fetchUsers();
-    } catch (err: any) {
-      console.error("Error creating user:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur création utilisateur");
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      setErrorMsg(error.response?.data?.message || "Erreur création utilisateur");
     }
   };
 
-  const handleChangeRole = async (id: number, role: string) => {
+  const handleChangeRole = async (id: number, role: "user" | "admin") => {
     try {
       setErrorMsg("");
       setSuccessMsg("");
 
-      if (!['user', 'admin'].includes(role)) {
-        setErrorMsg("Rôle invalide");
-        return;
-      }
-
-      setLoadingActions(prev => ({ ...prev, [id]: 'role' }));
+      setLoadingActions((prev) => ({ ...prev, [id]: "role" }));
 
       await axios.put(
-        `http://localhost:3000/backoffice/users/${id}/role`,
+        `http://localhost:3000/api/backoffice/users/${id}/role`,
         { role },
         axiosConfig
       );
-      
+
       setSuccessMsg("Rôle mis à jour ✅");
       await fetchUsers();
-    } catch (err: any) {
-      console.error("Error changing role:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur mise à jour du rôle");
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      setErrorMsg(error.response?.data?.message || "Erreur mise à jour du rôle");
     } finally {
-      setLoadingActions(prev => {
+      setLoadingActions((prev) => {
         const newState = { ...prev };
         delete newState[id];
         return newState;
@@ -250,34 +258,36 @@ export default function Parametres() {
   const handleResetPassword = async (id: number) => {
     try {
       setErrorMsg("");
-      
+
       const confirmReset = window.confirm("Confirmer la réinitialisation du mot de passe ?");
       if (!confirmReset) return;
 
-      setLoadingActions(prev => ({ ...prev, [id]: 'reset' }));
+      setLoadingActions((prev) => ({ ...prev, [id]: "reset" }));
 
-      const res = await axios.post(
-        `http://localhost:3000/backoffice/users/${id}/reset-password`,
+      const res = await axios.post<{ temporaryPassword: string; user: { email: string } }>(
+        `http://localhost:3000/api/backoffice/users/${id}/reset-password`,
         {},
         axiosConfig
       );
-      
+
       const tempPassword = res.data.temporaryPassword;
       const userEmail = res.data.user.email;
-      
+
       try {
         await navigator.clipboard.writeText(tempPassword);
-        alert(`Mot de passe temporaire pour ${userEmail}: ${tempPassword}\n\n(Copié dans le presse-papier)`);
+        alert(
+          `Mot de passe temporaire pour ${userEmail}: ${tempPassword}\n\n(Copié dans le presse-papier)`
+        );
       } catch {
         alert(`Mot de passe temporaire pour ${userEmail}: ${tempPassword}`);
       }
-      
+
       setSuccessMsg("Mot de passe réinitialisé ✅");
-    } catch (err: any) {
-      console.error("Error resetting password:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur réinitialisation mot de passe");
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      setErrorMsg(error.response?.data?.message || "Erreur réinitialisation mot de passe");
     } finally {
-      setLoadingActions(prev => {
+      setLoadingActions((prev) => {
         const newState = { ...prev };
         delete newState[id];
         return newState;
@@ -289,27 +299,24 @@ export default function Parametres() {
     try {
       setErrorMsg("");
       setSuccessMsg("");
-      
+
       const confirmDelete = window.confirm(
         `⚠️ Êtes-vous sûr de vouloir supprimer définitivement l'utilisateur "${email}" ?\n\nCette action est irréversible !`
       );
-      
+
       if (!confirmDelete) return;
 
-      setLoadingActions(prev => ({ ...prev, [id]: 'delete' }));
+      setLoadingActions((prev) => ({ ...prev, [id]: "delete" }));
 
-      await axios.delete(
-        `http://localhost:3000/backoffice/users/${id}`,
-        axiosConfig
-      );
-      
+      await axios.delete(`http://localhost:3000/api/backoffice/users/${id}`, axiosConfig);
+
       setSuccessMsg(`Utilisateur "${email}" supprimé avec succès ✅`);
       await fetchUsers();
-    } catch (err: any) {
-      console.error("Error deleting user:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur suppression utilisateur");
+    } catch (err) {
+      const error = err as AxiosError<{ message?: string }>;
+      setErrorMsg(error.response?.data?.message || "Erreur suppression utilisateur");
     } finally {
-      setLoadingActions(prev => {
+      setLoadingActions((prev) => {
         const newState = { ...prev };
         delete newState[id];
         return newState;
@@ -358,34 +365,34 @@ export default function Parametres() {
 
       {/* Navigation par onglets */}
       <div className="tabs-navigation">
-        <button 
-          className={`tab-button ${activeTab === 'users' ? 'active' : ''}`}
-          onClick={() => setActiveTab('users')}
+        <button
+          className={`tab-button ${activeTab === "users" ? "active" : ""}`}
+          onClick={() => setActiveTab("users")}
         >
           👥 Utilisateurs
         </button>
-        <button 
-          className={`tab-button ${activeTab === 'floors' ? 'active' : ''}`}
-          onClick={() => setActiveTab('floors')}
+        <button
+          className={`tab-button ${activeTab === "floors" ? "active" : ""}`}
+          onClick={() => setActiveTab("floors")}
         >
           🏢 Étages
         </button>
-        <button 
-          className={`tab-button ${activeTab === 'rooms' ? 'active' : ''}`}
-          onClick={() => setActiveTab('rooms')}
+        <button
+          className={`tab-button ${activeTab === "rooms" ? "active" : ""}`}
+          onClick={() => setActiveTab("rooms")}
         >
           🚪 Salles
         </button>
-        <button 
-          className={`tab-button ${activeTab === 'sensors' ? 'active' : ''}`}
-          onClick={() => setActiveTab('sensors')}
+        <button
+          className={`tab-button ${activeTab === "sensors" ? "active" : ""}`}
+          onClick={() => setActiveTab("sensors")}
         >
           📡 Capteurs
         </button>
       </div>
 
       {/* ONGLET UTILISATEURS */}
-      {activeTab === 'users' && (
+      {activeTab === "users" && (
         <div className="tab-content">
           <h2>👥 Gestion des utilisateurs</h2>
 
@@ -416,13 +423,18 @@ export default function Parametres() {
           {/* Statistiques utilisateurs */}
           {pagination.totalUsers > 0 && (
             <div className="stats">
-              <p>Total: {pagination.totalUsers} utilisateurs | Page {pagination.currentPage} sur {pagination.totalPages}</p>
+              <p>
+                Total: {pagination.totalUsers} utilisateurs | Page {pagination.currentPage} sur{" "}
+                {pagination.totalPages}
+              </p>
             </div>
           )}
 
           {/* Tableau des utilisateurs */}
           {loading ? (
-            <div className="loading"><p>Chargement...</p></div>
+            <div className="loading">
+              <p>Chargement...</p>
+            </div>
           ) : (
             <table className="users-table">
               <thead>
@@ -437,8 +449,8 @@ export default function Parametres() {
                 {users.length === 0 ? (
                   <tr>
                     <td colSpan={4}>
-                      {search || filterRole 
-                        ? "Aucun utilisateur ne correspond aux critères de recherche" 
+                      {search || filterRole
+                        ? "Aucun utilisateur ne correspond aux critères de recherche"
                         : "Aucun utilisateur trouvé"}
                     </td>
                   </tr>
@@ -449,9 +461,9 @@ export default function Parametres() {
                       <td>
                         <select
                           value={u.role}
-                          onChange={(e) => handleChangeRole(u.id, e.target.value)}
+                          onChange={(e) => handleChangeRole(u.id, e.target.value as "user" | "admin")}
                           className={`role-select role-${u.role}`}
-                          disabled={loadingActions[u.id] === 'role'}
+                          disabled={loadingActions[u.id] === "role"}
                         >
                           {roles.map((r) => (
                             <option key={r.value} value={r.value}>
@@ -459,26 +471,28 @@ export default function Parametres() {
                             </option>
                           ))}
                         </select>
-                        {loadingActions[u.id] === 'role' && <span className="loading-indicator">⏳</span>}
+                        {loadingActions[u.id] === "role" && (
+                          <span className="loading-indicator">⏳</span>
+                        )}
                       </td>
-                      <td>{new Date(u.created_at).toLocaleDateString('fr-FR')}</td>
+                      <td>{new Date(u.created_at).toLocaleDateString("fr-FR")}</td>
                       <td className="actions-cell">
-                        <button 
+                        <button
                           onClick={() => handleResetPassword(u.id)}
                           className="btn-reset"
                           title="Réinitialiser le mot de passe"
-                          disabled={loadingActions[u.id] === 'reset'}
+                          disabled={loadingActions[u.id] === "reset"}
                         >
-                          {loadingActions[u.id] === 'reset' ? '⏳' : '🔑'} Reset
+                          {loadingActions[u.id] === "reset" ? "⏳" : "🔑"} Reset
                         </button>
-                        
-                        <button 
+
+                        <button
                           onClick={() => handleDeleteUser(u.id, u.email)}
                           className="btn-delete"
                           title="Supprimer l'utilisateur"
-                          disabled={loadingActions[u.id] === 'delete'}
+                          disabled={loadingActions[u.id] === "delete"}
                         >
-                          {loadingActions[u.id] === 'delete' ? '⏳' : '🗑️'} Supprimer
+                          {loadingActions[u.id] === "delete" ? "⏳" : "🗑️"} Supprimer
                         </button>
                       </td>
                     </tr>
@@ -491,20 +505,20 @@ export default function Parametres() {
           {/* Pagination utilisateurs */}
           {pagination.totalPages > 1 && (
             <div className="pagination">
-              <button 
-                onClick={handlePreviousPage} 
+              <button
+                onClick={handlePreviousPage}
                 disabled={!pagination.hasPrev}
-                className={!pagination.hasPrev ? 'disabled' : ''}
+                className={!pagination.hasPrev ? "disabled" : ""}
               >
                 ⬅️ Précédent
               </button>
               <span className="page-info">
                 Page {pagination.currentPage} sur {pagination.totalPages}
               </span>
-              <button 
-                onClick={handleNextPage} 
+              <button
+                onClick={handleNextPage}
                 disabled={!pagination.hasNext}
-                className={!pagination.hasNext ? 'disabled' : ''}
+                className={!pagination.hasNext ? "disabled" : ""}
               >
                 Suivant ➡️
               </button>
@@ -535,11 +549,7 @@ export default function Parametres() {
                 />
               </div>
               <div className="form-group">
-                <select
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value)}
-                  required
-                >
+                <select value={newRole} onChange={(e) => setNewRole(e.target.value as "user" | "admin")} required>
                   {roles.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label}
@@ -556,28 +566,16 @@ export default function Parametres() {
       )}
 
       {/* ONGLETS IMPORTÉS */}
-      {activeTab === 'floors' && (
-        <FloorsTab 
-          axiosConfig={axiosConfig}
-          setErrorMsg={setErrorMsg}
-          setSuccessMsg={setSuccessMsg}
-        />
+      {activeTab === "floors" && (
+        <FloorsTab axiosConfig={axiosConfig} setErrorMsg={setErrorMsg} setSuccessMsg={setSuccessMsg} />
       )}
 
-      {activeTab === 'rooms' && (
-        <RoomsTab 
-          axiosConfig={axiosConfig}
-          setErrorMsg={setErrorMsg}
-          setSuccessMsg={setSuccessMsg}
-        />
+      {activeTab === "rooms" && (
+        <RoomsTab axiosConfig={axiosConfig} setErrorMsg={setErrorMsg} setSuccessMsg={setSuccessMsg} />
       )}
 
-      {activeTab === 'sensors' && (
-        <SensorsTab 
-          axiosConfig={axiosConfig}
-          setErrorMsg={setErrorMsg}
-          setSuccessMsg={setSuccessMsg}
-        />
+      {activeTab === "sensors" && (
+        <SensorsTab axiosConfig={axiosConfig} setErrorMsg={setErrorMsg} setSuccessMsg={setSuccessMsg} />
       )}
     </div>
   );

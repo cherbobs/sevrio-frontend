@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import type { AxiosRequestConfig } from "axios";
 
 interface Floor {
   id: number;
@@ -13,11 +14,13 @@ interface Room {
   floor?: Floor;
 }
 
+type SensorStatus = 'online' | 'warning' | 'offline' | undefined;
+
 interface Sensor {
   source_adress: string;
-  room_id?: number;
+  room_id?: number | null;
   room?: Room;
-  status?: 'online' | 'warning' | 'offline';
+  status?: SensorStatus;
   lastSeen?: string;
 }
 
@@ -36,7 +39,7 @@ interface StatusCounts {
 }
 
 interface SensorsTabProps {
-  axiosConfig: any;
+  axiosConfig?: AxiosRequestConfig;
   setErrorMsg: (msg: string) => void;
   setSuccessMsg: (msg: string) => void;
 }
@@ -59,34 +62,34 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
   });
 
   const [loading, setLoading] = useState(true);
-  const [loadingActions, setLoadingActions] = useState<{ [key: string]: string }>({});
+  const [loadingActions, setLoadingActions] = useState<Record<string, string>>({});
 
-  // États pour les filtres capteurs
   const [sensorPage, setSensorPage] = useState(1);
   const [sensorSearch, setSensorSearch] = useState("");
-  const [filterFloor, setFilterFloor] = useState("");
-  const [filterRoom, setFilterRoom] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [filterFloor, setFilterFloor] = useState<string>("");
+  const [filterRoom, setFilterRoom] = useState<string>("");
+  const [filterStatus, setFilterStatus] = useState<string>("");
 
-  // États pour le formulaire
   const [newSensorAddress, setNewSensorAddress] = useState("");
-  const [newSensorRoom, setNewSensorRoom] = useState("");
+  const [newSensorRoom, setNewSensorRoom] = useState<string>("");
 
   useEffect(() => {
     fetchSensors();
     fetchFloors();
     fetchRooms();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     fetchSensors();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sensorPage, sensorSearch, filterFloor, filterRoom, filterStatus]);
 
   const fetchFloors = async () => {
     try {
-      const res = await axios.get("http://localhost:3000/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
       setFloors(res.data.floors || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching floors:", err);
     }
   };
@@ -94,12 +97,12 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
   const fetchRooms = async () => {
     try {
       const params = { limit: 50 };
-      const res = await axios.get("http://localhost:3000/backoffice/rooms", {
+      const res = await axios.get<{ rooms?: Room[] }>("http://localhost:3000/api/backoffice/rooms", {
         ...axiosConfig,
         params
       });
       setRooms(res.data.rooms || []);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching rooms:", err);
     }
   };
@@ -107,9 +110,9 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
   const fetchSensors = async () => {
     try {
       setLoading(true);
-      const params: any = {
-        page: sensorPage,
-        limit: 10
+      const params: Record<string, string> = {
+        page: sensorPage.toString(),
+        limit: "10"
       };
 
       if (sensorSearch.trim()) params.search = sensorSearch.trim();
@@ -117,7 +120,11 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
       if (filterRoom) params.room_id = filterRoom;
       if (filterStatus) params.status = filterStatus;
 
-      const res = await axios.get("http://localhost:3000/backoffice/sensors", {
+      const res = await axios.get<{
+        sensors?: Sensor[];
+        pagination?: SensorPagination;
+        statusCounts?: StatusCounts;
+      }>("http://localhost:3000/api/backoffice/sensors", {
         ...axiosConfig,
         params
       });
@@ -129,9 +136,13 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
       if (res.data.statusCounts) {
         setStatusCounts(res.data.statusCounts);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching sensors:", err);
-      setErrorMsg(err.response?.data?.message || "Erreur récupération des capteurs");
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur récupération des capteurs");
+      } else {
+        setErrorMsg("Erreur récupération des capteurs");
+      }
     } finally {
       setLoading(false);
     }
@@ -149,20 +160,24 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
     try {
       await axios.post(
-        "http://localhost:3000/backoffice/sensors",
-        { 
+        "http://localhost:3000/api/backoffice/sensors",
+        {
           source_adress: newSensorAddress.trim(),
           room_id: newSensorRoom || null
         },
         axiosConfig
       );
-      
+
       setSuccessMsg("Capteur créé avec succès ✅");
       setNewSensorAddress("");
       setNewSensorRoom("");
       await fetchSensors();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur création capteur");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur création capteur");
+      } else {
+        setErrorMsg("Erreur création capteur");
+      }
     }
   };
 
@@ -171,15 +186,19 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
       setLoadingActions(prev => ({ ...prev, [`sensor-${sensorAddress}`]: 'room' }));
 
       await axios.put(
-        `http://localhost:3000/backoffice/sensors/${sensorAddress}/room`,
+        `http://localhost:3000/api/backoffice/sensors/${sensorAddress}/room`,
         { room_id: roomId || null },
         axiosConfig
       );
-      
+
       setSuccessMsg("Salle du capteur mise à jour ✅");
       await fetchSensors();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur changement salle capteur");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur changement salle capteur");
+      } else {
+        setErrorMsg("Erreur changement salle capteur");
+      }
     } finally {
       setLoadingActions(prev => {
         const newState = { ...prev };
@@ -198,12 +217,16 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
       setLoadingActions(prev => ({ ...prev, [`sensor-${address}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/backoffice/sensors/${address}`, axiosConfig);
-      
+      await axios.delete(`http://localhost:3000/api/backoffice/sensors/${address}`, axiosConfig);
+
       setSuccessMsg(`Capteur "${address}" supprimé ✅`);
       await fetchSensors();
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || "Erreur suppression capteur");
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        setErrorMsg(err.response?.data?.message || "Erreur suppression capteur");
+      } else {
+        setErrorMsg("Erreur suppression capteur");
+      }
     } finally {
       setLoadingActions(prev => {
         const newState = { ...prev };
@@ -213,7 +236,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
     }
   };
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status?: SensorStatus) => {
     switch (status) {
       case 'online': return '#28a745';
       case 'warning': return '#ffc107';
@@ -222,7 +245,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
     }
   };
 
-  const getStatusLabel = (status: string) => {
+  const getStatusLabel = (status?: SensorStatus) => {
     switch (status) {
       case 'online': return 'En ligne';
       case 'warning': return 'Attention';
@@ -233,13 +256,13 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
   const handleSensorPreviousPage = () => {
     if (sensorPagination.hasPrev) {
-      setSensorPage(sensorPage - 1);
+      setSensorPage(prev => Math.max(1, prev - 1));
     }
   };
 
   const handleSensorNextPage = () => {
     if (sensorPagination.hasNext) {
-      setSensorPage(sensorPage + 1);
+      setSensorPage(prev => prev + 1);
     }
   };
 
@@ -278,7 +301,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
           value={filterFloor}
           onChange={(e) => {
             setFilterFloor(e.target.value);
-            setFilterRoom(""); // Reset room filter
+            setFilterRoom("");
             setSensorPage(1);
           }}
         >
@@ -346,7 +369,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
               <tr>
                 <td colSpan={6}>
                   {sensorSearch || filterFloor || filterRoom || filterStatus
-                    ? "Aucun capteur ne correspond aux critères de recherche" 
+                    ? "Aucun capteur ne correspond aux critères de recherche"
                     : "Aucun capteur trouvé"}
                 </td>
               </tr>
@@ -355,22 +378,22 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
                 <tr key={sensor.source_adress}>
                   <td className="sensor-address">{sensor.source_adress}</td>
                   <td>
-                    <span 
+                    <span
                       className="status-badge"
                       style={{
-                        backgroundColor: getStatusColor(sensor.status || 'offline'),
+                        backgroundColor: getStatusColor(sensor.status),
                         color: 'white',
                         padding: '4px 8px',
                         borderRadius: '12px',
                         fontSize: '12px'
                       }}
                     >
-                      {getStatusLabel(sensor.status || 'offline')}
+                      {getStatusLabel(sensor.status)}
                     </span>
                   </td>
                   <td>
                     <select
-                      value={sensor.room_id || ''}
+                      value={sensor.room_id ?? ''}
                       onChange={(e) => handleChangeSensorRoom(sensor.source_adress, e.target.value)}
                       className="room-select"
                       disabled={loadingActions[`sensor-${sensor.source_adress}`] === 'room'}
@@ -382,18 +405,18 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
                         </option>
                       ))}
                     </select>
-                    {loadingActions[`sensor-${sensor.source_adress}`] === 'room' && 
+                    {loadingActions[`sensor-${sensor.source_adress}`] === 'room' &&
                       <span className="loading-indicator">⏳</span>}
                   </td>
                   <td>{sensor.room?.floor?.name || '-'}</td>
                   <td>
-                    {sensor.lastSeen 
+                    {sensor.lastSeen
                       ? new Date(sensor.lastSeen).toLocaleString('fr-FR')
                       : 'Jamais'
                     }
                   </td>
                   <td className="actions-cell">
-                    <button 
+                    <button
                       onClick={() => handleDeleteSensor(sensor.source_adress)}
                       className="btn-delete"
                       title="Supprimer le capteur"
@@ -412,8 +435,8 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
       {/* Pagination capteurs */}
       {sensorPagination.totalPages > 1 && (
         <div className="pagination">
-          <button 
-            onClick={handleSensorPreviousPage} 
+          <button
+            onClick={handleSensorPreviousPage}
             disabled={!sensorPagination.hasPrev}
             className={!sensorPagination.hasPrev ? 'disabled' : ''}
           >
@@ -422,8 +445,8 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
           <span className="page-info">
             Page {sensorPagination.currentPage} sur {sensorPagination.totalPages}
           </span>
-          <button 
-            onClick={handleSensorNextPage} 
+          <button
+            onClick={handleSensorNextPage}
             disabled={!sensorPagination.hasNext}
             className={!sensorPagination.hasNext ? 'disabled' : ''}
           >
