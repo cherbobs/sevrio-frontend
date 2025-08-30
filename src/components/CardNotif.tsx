@@ -5,7 +5,6 @@ import { formatAgo } from "../utils/dateUtils";
 import { useBackendNotifications } from "../hooks/useBackendNotifications";
 import { mergeAndSortNotifications } from "../utils/notificationUtils";
 
-
 interface CardNotifProps {
   title?: string;
   types?: string[];
@@ -25,11 +24,9 @@ const CardNotif: React.FC<CardNotifProps> = ({
     loading,
   } = useBackendNotifications({ types, limit });
 
-
   const filteredRealtime = types
     ? realtimeItems.filter((notif) => notif.type && types.includes(notif.type))
     : realtimeItems;
-
 
   const allNotifications = mergeAndSortNotifications(
     filteredRealtime,
@@ -49,13 +46,8 @@ const CardNotif: React.FC<CardNotifProps> = ({
             <span className="message">Chargement…</span>
           </li>
         )}
-
-        {!loading && error && (
-          <li className="notification-item">
-            <span className="message" style={{ color: "red" }}>
-              {error}
-            </span>
-          </li>
+        {!loading && !error && allNotifications.length === 0 && (
+          <li className="notification-item">Aucunes notifications</li>
         )}
 
         {!loading &&
