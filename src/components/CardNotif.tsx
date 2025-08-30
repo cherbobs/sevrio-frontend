@@ -1,5 +1,5 @@
 import { FiAlertTriangle } from "react-icons/fi";
-import "../styles/Notif.scss";
+import "../styles/CardNotif.scss";
 import { useRealtimeNotifications } from "../realtime/useRealtimeNotifications";
 import { formatAgo } from "../utils/dateUtils";
 import { useBackendNotifications } from "../hooks/useBackendNotifications";
@@ -11,22 +11,17 @@ interface CardNotifProps {
   limit?: number;
 }
 
-const CardNotif: React.FC<CardNotifProps> = ({
-  title = "Notifications",
-  types,
-  limit = 5,
-}) => {
+const CardNotif: React.FC<CardNotifProps> = ({ title, types, limit = 5 }) => {
   const { items: realtimeItems } = useRealtimeNotifications();
-
   const {
     items: backendItems,
     error,
     loading,
   } = useBackendNotifications({ types, limit });
 
-  const filteredRealtime = types
-    ? realtimeItems.filter((notif) => notif.type && types.includes(notif.type))
-    : realtimeItems;
+  const filteredRealtime = realtimeItems.filter(
+    (notif) => notif.type && types?.includes(notif.type)
+  );
 
   const allNotifications = mergeAndSortNotifications(
     filteredRealtime,
@@ -46,8 +41,13 @@ const CardNotif: React.FC<CardNotifProps> = ({
             <span className="message">Chargement…</span>
           </li>
         )}
-        {!loading && !error && allNotifications.length === 0 && (
-          <li className="notification-item">Aucunes notifications</li>
+
+        {!loading && error && (
+          <li className="notification-item">
+            <span className="message" style={{ color: "red" }}>
+              {error}
+            </span>
+          </li>
         )}
 
         {!loading &&
@@ -67,7 +67,7 @@ const CardNotif: React.FC<CardNotifProps> = ({
 
         {!loading && !error && allNotifications.length === 0 && (
           <li className="notification-item">
-            <span className="message">Aucune notification</span>
+            <span className="message">Aucunes notifications</span>
           </li>
         )}
       </ul>

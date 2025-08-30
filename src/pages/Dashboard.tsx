@@ -21,8 +21,17 @@ const notificationConfigs = [
   },
   {
     title: "Mouvement",
-    types: ["motion_detected"],
+    types: ["threshold_exceeded:state"],
   },
+];
+
+const ALL_NOTIFICATION_TYPES = [
+  // "threshold_exceeded:temperature",
+  // "threshold_exceeded:humidity",
+  // "threshold_exceeded:atmospheric_pressure",
+  // "motion_detected",
+  "offline",
+  "online",
 ];
 
 const Dashboard: React.FC = () => {
@@ -40,7 +49,6 @@ const Dashboard: React.FC = () => {
               title={title}
               types={types}
               limit={3}
-              showIcon={false}
               realtimeItems={realtimeItems}
             />
           ))}
@@ -48,7 +56,11 @@ const Dashboard: React.FC = () => {
 
         <div className="notif-stat">
           <React.Suspense fallback={<p>Chargement des notifications…</p>}>
-            <CardNotif />
+            <CardNotif
+              title="Notifications"
+              types={ALL_NOTIFICATION_TYPES}
+              limit={5}
+            />
           </React.Suspense>
           <Stats />
         </div>

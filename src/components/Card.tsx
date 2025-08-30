@@ -1,9 +1,6 @@
 // src/components/Card.tsx
 import "../styles/Card.scss";
 import type { NotificationDTO } from "../realtime/socket";
-import { FiAlertTriangle } from "react-icons/fi";
-import "../styles/Notif.scss";
-import { useRealtimeNotifications } from "../realtime/useRealtimeNotifications";
 import { formatAgo } from "../utils/dateUtils";
 import { useBackendNotifications } from "../hooks/useBackendNotifications";
 import { mergeAndSortNotifications } from "../utils/notificationUtils";
@@ -12,17 +9,9 @@ interface CardProps {
   title: string;
   types?: string[];
   limit?: number;
+  showIcon?: boolean;
   realtimeItems?: NotificationDTO[];
 }
-
-const ALL_NOTIFICATION_TYPES = [
-  // "threshold_exceeded:temperature",
-  // "threshold_exceeded:humidity",
-  // "threshold_exceeded:atmospheric_pressure",
-  // "motion_detected",
-  "offline",
-  "online",
-];
 
 export const Card: React.FC<CardProps> = ({
   title,
@@ -34,11 +23,11 @@ export const Card: React.FC<CardProps> = ({
     items: backendItems,
     error,
     loading,
-  } = useBackendNotifications({ types: ALL_NOTIFICATION_TYPES, limit });
+  } = useBackendNotifications({ types, limit });
 
-  const filteredRealtime = realtimeItems.filter(
-    (notif) => notif.type && ALL_NOTIFICATION_TYPES.includes(notif.type)
-  );
+  const filteredRealtime = types
+    ? realtimeItems.filter((notif) => notif.type && types.includes(notif.type))
+    : realtimeItems;
 
   const filteredBackend = types
     ? backendItems.filter((notif) => notif.type && types.includes(notif.type))
@@ -64,7 +53,7 @@ export const Card: React.FC<CardProps> = ({
           </li>
         )}
         {!loading && !error && allNotifications.length === 0 && (
-          <li className="notification-item">Aucune notification</li>
+          <li className="notification-item">Aucunes notifications</li>
         )}
         {!loading &&
           !error &&
@@ -77,12 +66,6 @@ export const Card: React.FC<CardProps> = ({
               <span className="time">{formatAgo(notif.created_at)}</span>
             </li>
           ))}
-
-        {!loading && !error && allNotifications.length === 0 && (
-          <li className="notification-item">
-            <span className="message">Aucunes notifications</span>
-          </li>
-        )}
       </ul>
     </div>
   );

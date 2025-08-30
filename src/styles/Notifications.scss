@@ -1,0 +1,35 @@
+// src/styles/Notif.scss
+.notifications-page {
+  padding: 40px;
+  background-color: #f9f9f9;
+  min-height: 100vh;
+
+  .title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #222;
+  }
+
+  .card-notif {
+    max-width: none; // override le max-width de 300px
+    width: 100%;
+    box-shadow: none;
+    border: 1px solid #eee;
+  }
+
+  .notification-list {
+    .notification-item {
+      padding: 12px 0;
+      font-size: 15px;
+
+      .message {
+        color: #444;
+      }
+
+      .time {
+        color: #777;
+      }
+    }
+  }
+}
