@@ -5,11 +5,6 @@ import RoomsTab from "./RoomsTab";
 import SensorsTab from "./SensorsTab";
 import "../styles/Parametres.scss";
 
-// =========================
-// TYPES
-// =========================
-
-// Types pour les utilisateurs
 interface User {
   id: number;
   email: string;
@@ -39,12 +34,7 @@ interface FetchUsersParams {
 
 type UserAction = "role" | "reset" | "delete";
 
-// =========================
-// COMPONENT
-// =========================
-
 export default function Parametres() {
-  // États pour les utilisateurs
   const [users, setUsers] = useState<User[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -55,53 +45,47 @@ export default function Parametres() {
     hasPrev: false,
   });
 
-  // États communs
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"users" | "floors" | "rooms" | "sensors">("users");
 
-  // États pour les filtres utilisateurs
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [filterRole, setFilterRole] = useState("");
 
-  // États pour les formulaires utilisateurs
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [newRole, setNewRole] = useState<"user" | "admin">("user");
 
-  // États pour les actions en cours
   const [loadingActions, setLoadingActions] = useState<Record<number, UserAction>>({});
 
   const token = localStorage.getItem("token");
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
-  // Debug du token
   useEffect(() => {
-    console.log("🔑 Current token:", token ? `${token.substring(0, 20)}...` : "NO TOKEN");
+    console.log("Current token:", token ? `${token.substring(0, 20)}...` : "NO TOKEN");
 
     if (token) {
       try {
         const payload = JSON.parse(atob(token.split(".")[1]));
-        console.log("🎫 Token payload:", payload);
-        console.log("⏰ Token expires:", new Date(payload.exp * 1000));
+        console.log("Token payload:", payload);
+        console.log("Token expires:", new Date(payload.exp * 1000));
 
         if (payload.exp * 1000 < Date.now()) {
-          console.log("❌ Token expired!");
+          console.log("Token expired!");
           setErrorMsg("Session expirée, veuillez vous reconnecter");
           localStorage.removeItem("token");
           localStorage.removeItem("userData");
         }
       } catch {
-        console.log("❌ Invalid token format");
+        console.log("Invalid token format");
         localStorage.removeItem("token");
         localStorage.removeItem("userData");
       }
     }
   }, []);
 
-  // Configuration axios par défaut
   const axiosConfig = {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -109,7 +93,7 @@ export default function Parametres() {
     },
   };
 
-  // Chargement initial selon l'onglet actif
+
   useEffect(() => {
     if (activeTab === "users") {
       fetchUsers();
@@ -117,16 +101,11 @@ export default function Parametres() {
     }
   }, [activeTab]);
 
-  // Mise à jour lors des changements de filtres utilisateurs
   useEffect(() => {
     if (activeTab === "users") {
       fetchUsers();
     }
   }, [page, search, filterRole]);
-
-  // ==========================================
-  // FONCTIONS UTILISATEURS
-  // ==========================================
 
   const fetchUsers = async () => {
     try {
@@ -217,7 +196,7 @@ export default function Parametres() {
         axiosConfig
       );
 
-      setSuccessMsg("Utilisateur créé avec succès ✅");
+      setSuccessMsg("Utilisateur créé avec succès");
       setNewEmail("");
       setNewPassword("");
       setNewRole("user");
@@ -242,7 +221,7 @@ export default function Parametres() {
         axiosConfig
       );
 
-      setSuccessMsg("Rôle mis à jour ✅");
+      setSuccessMsg("Rôle mis à jour");
       await fetchUsers();
     } catch (err) {
       const error = err as AxiosError<{ message?: string }>;
@@ -283,7 +262,7 @@ export default function Parametres() {
         alert(`Mot de passe temporaire pour ${userEmail}: ${tempPassword}`);
       }
 
-      setSuccessMsg("Mot de passe réinitialisé ✅");
+      setSuccessMsg("Mot de passe réinitialisé");
     } catch (err) {
       const error = err as AxiosError<{ message?: string }>;
       setErrorMsg(error.response?.data?.message || "Erreur réinitialisation mot de passe");
@@ -302,7 +281,7 @@ export default function Parametres() {
       setSuccessMsg("");
 
       const confirmDelete = window.confirm(
-        `⚠️ Êtes-vous sûr de vouloir supprimer définitivement l'utilisateur "${email}" ?\n\nCette action est irréversible !`
+        ` Êtes-vous sûr de vouloir supprimer définitivement l'utilisateur "${email}" ?\n\nCette action est irréversible !`
       );
 
       if (!confirmDelete) return;
@@ -311,7 +290,7 @@ export default function Parametres() {
 
       await axios.delete(`${API_URL}/backoffice/users/${id}`, axiosConfig);
 
-      setSuccessMsg(`Utilisateur "${email}" supprimé avec succès ✅`);
+      setSuccessMsg(`Utilisateur "${email}" supprimé avec succès`);
       await fetchUsers();
     } catch (err) {
       const error = err as AxiosError<{ message?: string }>;
@@ -325,7 +304,7 @@ export default function Parametres() {
     }
   };
 
-  // Gestion des changements de page
+
   const handlePreviousPage = () => {
     if (pagination.hasPrev) {
       setPage(page - 1);
@@ -338,7 +317,6 @@ export default function Parametres() {
     }
   };
 
-  // Auto-clear des messages
   useEffect(() => {
     if (successMsg) {
       const timer = setTimeout(() => setSuccessMsg(""), 5000);
@@ -353,10 +331,6 @@ export default function Parametres() {
     }
   }, [errorMsg]);
 
-  // ==========================================
-  // RENDU DU COMPOSANT
-  // ==========================================
-
   return (
     <div className="parametres-container">
       <h1>Paramètres du système</h1>
@@ -364,7 +338,6 @@ export default function Parametres() {
       {errorMsg && <div className="error">{errorMsg}</div>}
       {successMsg && <div className="success">{successMsg}</div>}
 
-      {/* Navigation par onglets */}
       <div className="tabs-navigation">
         <button
           className={`tab-button ${activeTab === "users" ? "active" : ""}`}
@@ -392,12 +365,10 @@ export default function Parametres() {
         </button>
       </div>
 
-      {/* ONGLET UTILISATEURS */}
       {activeTab === "users" && (
         <div className="tab-content">
           <h2>Gestion des utilisateurs</h2>
 
-          {/* Filtres utilisateurs */}
           <div className="filters">
             <input
               type="text"
@@ -421,7 +392,6 @@ export default function Parametres() {
             </select>
           </div>
 
-          {/* Statistiques utilisateurs */}
           {pagination.totalUsers > 0 && (
             <div className="stats">
               <p>
@@ -431,7 +401,6 @@ export default function Parametres() {
             </div>
           )}
 
-          {/* Tableau des utilisateurs */}
           {loading ? (
             <div className="loading">
               <p>Chargement...</p>
@@ -473,7 +442,7 @@ export default function Parametres() {
                           ))}
                         </select>
                         {loadingActions[u.id] === "role" && (
-                          <span className="loading-indicator">⏳</span>
+                          <span className="loading-indicator"></span>
                         )}
                       </td>
                       <td>{new Date(u.created_at).toLocaleDateString("fr-FR")}</td>
@@ -484,7 +453,7 @@ export default function Parametres() {
                           title="Réinitialiser le mot de passe"
                           disabled={loadingActions[u.id] === "reset"}
                         >
-                          {loadingActions[u.id] === "reset" ? "⏳" : "🔑"} Reset
+                          {loadingActions[u.id] === "reset"} Reset
                         </button>
 
                         <button
@@ -493,7 +462,7 @@ export default function Parametres() {
                           title="Supprimer l'utilisateur"
                           disabled={loadingActions[u.id] === "delete"}
                         >
-                          {loadingActions[u.id] === "delete" ? "⏳" : "🗑️"} Supprimer
+                          {loadingActions[u.id] === "delete"} Supprimer
                         </button>
                       </td>
                     </tr>
@@ -503,7 +472,6 @@ export default function Parametres() {
             </table>
           )}
 
-          {/* Pagination utilisateurs */}
           {pagination.totalPages > 1 && (
             <div className="pagination">
               <button
@@ -526,7 +494,6 @@ export default function Parametres() {
             </div>
           )}
 
-          {/* Formulaire création utilisateur */}
           <div className="create-user-section">
             <h3>Créer un utilisateur</h3>
             <form className="create-user-form" onSubmit={handleCreateUser}>
@@ -566,7 +533,6 @@ export default function Parametres() {
         </div>
       )}
 
-      {/* ONGLETS IMPORTÉS */}
       {activeTab === "floors" && (
         <FloorsTab axiosConfig={axiosConfig} setErrorMsg={setErrorMsg} setSuccessMsg={setSuccessMsg} />
       )}

@@ -18,14 +18,14 @@ const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // 🔹 Récupération des infos utilisateur
+  
   const role = localStorage.getItem("role");
   const email = localStorage.getItem("email") || "Utilisateur";
 
-  // 🔹 Vérifie si un lien est actif
+  
   const isActive = (path: string) => location.pathname === path;
 
-  // 🔹 Déconnexion
+  
   const handleLogout = () => {
     localStorage.clear();
     navigate("/login");
