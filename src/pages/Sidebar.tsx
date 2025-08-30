@@ -118,9 +118,6 @@ const Sidebar = () => {
           <p className="hello">Coucou,</p>
           <p className="username">{email}</p>
         </div>
-        <button className="logout-btn" onClick={handleLogout}>
-          Déconnexion
-        </button>
       </div>
     </div>
   );
