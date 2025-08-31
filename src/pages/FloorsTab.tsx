@@ -20,6 +20,8 @@ interface FloorsTabProps {
   setErrorMsg: (msg: string) => void;
   setSuccessMsg: (msg: string) => void;
 }
+ const API_BASE_URL =
+   import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: FloorsTabProps) {
   const [floors, setFloors] = useState<Floor[]>([]);
@@ -35,7 +37,10 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
   const fetchFloors = async () => {
     try {
       setLoading(true);
-      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>(
+        `${API_BASE_URL}/backoffice/floors`,
+        axiosConfig
+      );
       setFloors(res.data.floors || []);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -60,7 +65,7 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
     try {
       await axios.post(
-        "http://localhost:3000/api/backoffice/floors",
+        `${API_BASE_URL}/backoffice/floors`,
         { name: newFloorName.trim() },
         axiosConfig
       );
@@ -86,7 +91,10 @@ export default function FloorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: F
 
       setLoadingActions(prev => ({ ...prev, [`floor-${id}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/api/backoffice/floors/${id}`, axiosConfig);
+      await axios.delete(
+        `${API_BASE_URL}/backoffice/floors/${id}`,
+        axiosConfig
+      );
 
       setSuccessMsg(`Étage "${name}" supprimé `);
       await fetchFloors();

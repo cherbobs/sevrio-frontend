@@ -45,6 +45,9 @@ interface SensorsTabProps {
   setSuccessMsg: (msg: string) => void;
 }
 
+  const API_BASE_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
 export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: SensorsTabProps) {
   const [floors, setFloors] = useState<Floor[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -86,7 +89,10 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
   const fetchFloors = async () => {
     try {
-      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>(
+        `${API_BASE_URL}/backoffice/floors`,
+        axiosConfig
+      );
       setFloors(res.data.floors || []);
     } catch (err: unknown) {
       console.error("Error fetching floors:", err);
@@ -96,10 +102,13 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
   const fetchRooms = async () => {
     try {
       const params = { limit: 50 };
-      const res = await axios.get<{ rooms?: Room[] }>("http://localhost:3000/api/backoffice/rooms", {
-        ...axiosConfig,
-        params
-      });
+      const res = await axios.get<{ rooms?: Room[] }>(
+        `${API_BASE_URL}/backoffice/rooms`,
+        {
+          ...axiosConfig,
+          params,
+        }
+      );
       setRooms(res.data.rooms || []);
     } catch (err: unknown) {
       console.error("Error fetching rooms:", err);
@@ -123,9 +132,9 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
         sensors?: Sensor[];
         pagination?: SensorPagination;
         statusCounts?: StatusCounts;
-      }>("http://localhost:3000/api/backoffice/sensors", {
+      }>(`${API_BASE_URL}/backoffice/sensors`, {
         ...axiosConfig,
-        params
+        params,
       });
 
       setSensors(res.data.sensors || []);
@@ -159,10 +168,10 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
     try {
       await axios.post(
-        "http://localhost:3000/api/backoffice/sensors",
+        `${API_BASE_URL}/api/backoffice/sensors`,
         {
           source_adress: newSensorAddress.trim(),
-          room_id: newSensorRoom || null
+          room_id: newSensorRoom || null,
         },
         axiosConfig
       );
@@ -185,7 +194,7 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
       setLoadingActions(prev => ({ ...prev, [`sensor-${sensorAddress}`]: 'room' }));
 
       await axios.put(
-        `http://localhost:3000/api/backoffice/sensors/${sensorAddress}/room`,
+        `${API_BASE_URL}/backoffice/sensors/${sensorAddress}/room`,
         { room_id: roomId || null },
         axiosConfig
       );
@@ -216,7 +225,10 @@ export default function SensorsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: 
 
       setLoadingActions(prev => ({ ...prev, [`sensor-${address}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/api/backoffice/sensors/${address}`, axiosConfig);
+      await axios.delete(
+        `${API_BASE_URL}/backoffice/sensors/${address}`,
+        axiosConfig
+      );
 
       setSuccessMsg(`Capteur "${address}" supprimé`);
       await fetchSensors();

@@ -1,7 +1,7 @@
 // src/hooks/useBackendNotifications.ts
 import { useEffect, useState } from "react";
 import type { NotificationDTO } from "../realtime/socket";
-
+  
 interface UseBackendNotificationsOptions {
   types?: string[];
   limit?: number;
@@ -16,6 +16,9 @@ export function useBackendNotifications({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const API_BASE_URL =
+      import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+
     const fetchNotifications = async () => {
       try {
         const token = localStorage.getItem("token");
@@ -31,7 +34,7 @@ export function useBackendNotifications({
         }).toString();
 
         const res = await fetch(
-          `http://localhost:3000/api/notifications?${query}`,
+          `${API_BASE_URL}/notifications?${query}`,
           {
             headers: {
               "Content-Type": "application/json",

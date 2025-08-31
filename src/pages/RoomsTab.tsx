@@ -21,6 +21,8 @@ interface RoomsTabProps {
   setErrorMsg: (msg: string) => void;
   setSuccessMsg: (msg: string) => void;
 }
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: RoomsTabProps) {
   const [floors, setFloors] = useState<Floor[]>([]);
@@ -37,7 +39,10 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
   const fetchFloors = async () => {
     try {
-      const res = await axios.get<{ floors?: Floor[] }>("http://localhost:3000/api/backoffice/floors", axiosConfig);
+      const res = await axios.get<{ floors?: Floor[] }>(
+        `${API_BASE_URL}/api/backoffice/floors`,
+        axiosConfig
+      );
       setFloors(res.data.floors || []);
     } catch (err: unknown) {
       console.error("Error fetching floors:", err);
@@ -54,10 +59,13 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
       setLoading(true);
       const params = { limit: 50 };
 
-      const res = await axios.get<{ rooms?: Room[] }>("http://localhost:3000/api/backoffice/rooms", {
-        ...axiosConfig,
-        params
-      });
+      const res = await axios.get<{ rooms?: Room[] }>(
+        `${API_BASE_URL}/backoffice/rooms`,
+        {
+          ...axiosConfig,
+          params,
+        }
+      );
       setRooms(res.data.rooms || []);
     } catch (err: unknown) {
       console.error("Error fetching rooms:", err);
@@ -83,10 +91,10 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
     try {
       await axios.post(
-        "http://localhost:3000/api/backoffice/rooms",
+        `${API_BASE_URL}/backoffice/rooms`,
         {
           name: newRoomName.trim(),
-          floor_id: parseInt(newRoomFloor, 10)
+          floor_id: parseInt(newRoomFloor, 10),
         },
         axiosConfig
       );
@@ -113,7 +121,7 @@ export default function RoomsTab({ axiosConfig, setErrorMsg, setSuccessMsg }: Ro
 
       setLoadingActions(prev => ({ ...prev, [`room-${id}`]: 'delete' }));
 
-      await axios.delete(`http://localhost:3000/api/backoffice/rooms/${id}`, axiosConfig);
+      await axios.delete(`${API_BASE_URL}/backoffice/rooms/${id}`, axiosConfig);
 
       setSuccessMsg(`Salle "${name}" supprimée`);
       await fetchRooms();
