@@ -1,55 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import "../styles/LoisRSE.scss";
 
-const faqData = [
-  {
-    question: "Pourquoi surveiller la température entre 19 °C et 25 °C ?",
-    answer:
-      "Le Code du Travail impose à l’employeur de garantir des conditions de travail sûres et adaptées. Une température trop élevée accroît la fatigue, diminue la concentration et peut présenter des risques sanitaires (canicule). Une température trop basse accroît le risque de troubles musculosquelettiques. Nos capteurs IoT permettent un suivi en temps réel pour déclencher ventilation, climatisation ou télétravail temporaire."
-  },
-  {
-    question: "Quel est le rôle de l’humidité (40–60 %) dans la QVT ?",
-    answer:
-      "Un air trop sec (<40 %) peut provoquer sécheresse oculaire, irritation respiratoire et favoriser la transmission de virus. Un air trop humide (>60 %) augmente la prolifération de moisissures et bactéries. Le suivi IoT garantit un air équilibré, réduisant les arrêts maladie et améliorant le confort quotidien."
-  },
-  {
-    question: "Pourquoi la pression atmosphérique entre 990 et 1020 hPa est-elle suivie ?",
-    answer:
-      "Les variations de pression peuvent impacter le bien-être : migraines, fatigue, inconfort pour les personnes sensibles. Les capteurs offrent une donnée objective pour adapter les conditions de travail et anticiper des mesures de prévention."
-  },
-  {
-    question: "Comment ces seuils contribuent-ils au respect des lois RSE ?",
-    answer:
-      "La loi Climat et Résilience impose une réduction de la consommation énergétique des bâtiments tertiaires. En optimisant chauffage, climatisation et ventilation selon des données fiables (19–25 °C, 40–60 % HR), notre solution IoT aide à réduire la dépense énergétique tout en respectant le confort des salariés."
-  },
-  {
-    question: "Quels liens avec la CSRD et le reporting extra-financier ?",
-    answer:
-      "La directive CSRD oblige les entreprises à publier des indicateurs sur les conditions de travail et la performance environnementale. Les données collectées par nos capteurs sont exploitables dans ces rapports, offrant des preuves chiffrées et vérifiables."
-  },
-  {
-    question: "Comment notre IoT améliore la Qualité de Vie au Travail (QVT) ?",
-    answer:
-      "En maintenant une ambiance thermique et hygrométrique optimale, le projet contribue à réduire l’inconfort, les migraines, la fatigue et les maladies liées à un environnement intérieur inadéquat. Cela favorise l’efficacité et la satisfaction des collaborateurs."
-  },
-  {
-    question: "Quel lien avec le télétravail et la flexibilité ?",
-    answer:
-      "En cas de dépassement des seuils (ex. canicule), l’employeur peut proposer du télétravail temporaire. Notre IoT fournit des preuves objectives justifiant ces décisions, conciliant santé des employés et continuité d’activité."
-  },
-  {
-    question: "Quels bénéfices environnementaux ?",
-    answer:
-      "Optimiser la ventilation et le chauffage en fonction de données réelles évite les gaspillages énergétiques. Cela contribue directement à la réduction de l’empreinte carbone, un pilier central des engagements RSE."
-  }
-];
+interface Regulation {
+  id: number;
+  question: string;
+  answer: string;
+}
 
 const Lois_RSE = () => {
+  const [regulations, setRegulations] = useState<Regulation[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const toggleQuestion = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
+
+  useEffect(() => {
+    const fetchRegulations = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await axios.get(`${import.meta.env.VITE_API_URL}/regulations`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setRegulations(res.data);
+      } catch (err) {
+        console.error("Erreur lors du chargement des lois RSE:", err);
+      }
+    };
+
+    fetchRegulations();
+  }, []);
 
   return (
     <div className="lois-rse-page">
@@ -61,8 +42,8 @@ const Lois_RSE = () => {
       </p>
 
       <div className="faq-container">
-        {faqData.map((item, index) => (
-          <div key={index} className={`faq-item ${activeIndex === index ? "active" : ""}`}>
+        {regulations.map((item, index) => (
+          <div key={item.id} className={`faq-item ${activeIndex === index ? "active" : ""}`}>
             <button className="faq-question" onClick={() => toggleQuestion(index)}>
               {item.question}
               <span className="faq-icon">{activeIndex === index ? "−" : "+"}</span>
