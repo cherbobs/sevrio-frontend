@@ -8,6 +8,12 @@ interface Regulation {
   answer: string;
 }
 
+interface RegulationApi {
+  id: number;
+  title: string;
+  content: string;
+}
+
 const Lois_RSE = () => {
   const [regulations, setRegulations] = useState<Regulation[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -20,10 +26,18 @@ const Lois_RSE = () => {
     const fetchRegulations = async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await axios.get(`${import.meta.env.VITE_API_URL}/regulations`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        setRegulations(res.data);
+        const res = await axios.get<RegulationApi[]>(
+          `${import.meta.env.VITE_API_URL}/regulations`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const formatted: Regulation[] = res.data.map((r) => ({
+          id: r.id,
+          question: r.title,
+          answer: r.content,
+        }));
+
+        setRegulations(formatted);
       } catch (err) {
         console.error("Erreur lors du chargement des lois RSE:", err);
       }
