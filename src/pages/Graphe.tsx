@@ -47,15 +47,14 @@ const GraphePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
-  
-  // 🗓️ Noms des mois en français
+
 
   const monthNamesDisplay = [
     'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
     'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
   ];
 
-  // Fonction pour extraire les mois disponibles depuis les données
+  // 🔍 Fonction pour extraire les mois disponibles depuis les données
   const extractAvailableMonths = (data: Record<string, SensorData>): string[] => {
     const monthsSet = new Set<number>();
     const allSensorIds = Object.keys(data);
@@ -96,11 +95,11 @@ const GraphePage: React.FC = () => {
       });
       const json: Record<string, SensorData> = await res.json();
       
-      // Extrait les mois disponibles depuis les données réelles
+      // 🎯 Extrait les mois disponibles depuis les données réelles
       const months = extractAvailableMonths(json);
       setAvailableMonths(months);
       
-      // Définit le mois par défaut (le plus récent)
+      // 📅 Définit le mois par défaut (le plus récent)
       if (months.length > 0 && !month) {
         setMonth(months[months.length - 1]);
       }
@@ -119,7 +118,7 @@ const GraphePage: React.FC = () => {
           arr.forEach((m: Measurement) => {
             const time = new Date(m.time);
             
-            // Filtre par mois si l'échelle est "Mois"
+            // 🔍 Filtre par mois si l'échelle est "Mois"
             if (scale === 'Mois' && month) {
               const selectedMonthIndex = monthNamesDisplay.indexOf(month);
               if (selectedMonthIndex !== -1 && time.getMonth() !== selectedMonthIndex) {
@@ -129,7 +128,9 @@ const GraphePage: React.FC = () => {
             
             const name = scale === 'Jour' 
               ? `${time.getHours().toString().padStart(2, '0')}:00`
-              : time.toLocaleDateString('fr-FR');
+              : scale === 'Mois'
+                ? `${time.getDate()}/${time.getMonth() + 1}`
+                : time.toLocaleDateString('fr-FR');
               
             if (!points[name]) points[name] = [];
             points[name].push(Number(m.max));
@@ -161,12 +162,12 @@ const GraphePage: React.FC = () => {
     }
   };
 
-  // Recharge les données quand les paramètres changent
+  // 🔄 Recharge les données quand les paramètres changent
   useEffect(() => {
     fetchStats();
   }, [tab, scale, month]);
 
-  // Met à jour le mois par défaut quand les mois disponibles changent
+  // 📅 Met à jour le mois par défaut quand les mois disponibles changent
   useEffect(() => {
     if (availableMonths.length > 0 && !month) {
       setMonth(availableMonths[availableMonths.length - 1]);
@@ -179,7 +180,7 @@ const GraphePage: React.FC = () => {
         <div className="graph-header">
           <h3>Détails des mesures</h3>
           <div className="graph-filters">
-            {/* Sélecteur de mois dynamique (affiché seulement si échelle = Mois) */}
+            {/* 📅 Sélecteur de mois dynamique (affiché seulement si échelle = Mois) */}
             {scale === 'Mois' && (
               <select 
                 className="month-select" 
@@ -204,6 +205,8 @@ const GraphePage: React.FC = () => {
               <option value="Semaine">Semaine</option>
               <option value="Mois">Mois</option>
             </select>
+
+            {/* Export CSV supprimé */}
           </div>
         </div>
 
@@ -225,7 +228,7 @@ const GraphePage: React.FC = () => {
           ) : dataByMetric.length === 0 ? (
             <p>Aucune donnée disponible pour cette période</p>
           ) : (
-            <ResponsiveContainer width="100%" height={250}>
+            <ResponsiveContainer width="100%" height={scale === 'Mois' ? 320 : 250}>
               <LineChart data={dataByMetric}>
                 <XAxis 
                   dataKey="name" 
@@ -233,10 +236,11 @@ const GraphePage: React.FC = () => {
                   angle={scale === 'Mois' ? -45 : 0}
                   textAnchor={scale === 'Mois' ? 'end' : 'middle'}
                   height={scale === 'Mois' ? 60 : 30}
+                  interval={scale === 'Mois' ? 'preserveStartEnd' : 0}
                 />
                 <YAxis />
                 <Tooltip 
-                  formatter={(value: number | string) => [
+                  formatter={(value: number) => [
                     `${value}${tab === 'Température' ? '°C' : tab === 'Humidité' ? '%' : ' hPa'}`,
                     tab
                   ]}
@@ -254,7 +258,7 @@ const GraphePage: React.FC = () => {
           )}
         </div>
 
-        {/* Informations supplémentaires */}
+        {/* 📊 Informations supplémentaires */}
         <div className="graph-info">
           <small>
             {scale === 'Jour' && "Données agrégées par heure pour aujourd'hui"}
