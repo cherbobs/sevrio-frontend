@@ -29,12 +29,14 @@ export default function Register() {
 
       const { token, user } = res.data;
 
-      if (user.role !== 'user') {
-        setErrorMsg("Accès refusé : vous n'avez pas le rôle user.");
+      if (user.role !== 'admin') {
+        setErrorMsg("Accès refusé : vous n'avez pas le rôle admin.");
         return;
       }
 
       localStorage.setItem('token', token);
+      localStorage.setItem("role", user.role);
+      localStorage.setItem("email", user.email);
       navigate('/dashboard');
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
@@ -49,7 +51,6 @@ export default function Register() {
     <div className="register-container">
       <div className="register-card">
         <h2 className="register-title">S'inscrire</h2>
-        <div className="register-subtitle">Phrase de blabla</div>
         <form className="register-form" onSubmit={handleSubmit}>
           <input
             className="register-input"
